@@ -4,42 +4,389 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ShopSmart - Retail Billing System</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    * {
+    /* 100% Offline Built-in Utility & Layout Engine (Zero External CDN Dependencies for Android WebView) */
+    *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      border-width: 0;
+      border-style: solid;
+      border-color: #e2e8f0;
     }
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: #f1f5fb;
       color: #0f172a;
       overflow-x: hidden;
+      line-height: 1.45;
+    }
+    button, input, select {
+      font-family: inherit;
+      font-size: 100%;
+      color: inherit;
+    }
+    button {
+      background-color: transparent;
+      cursor: pointer;
+    }
+    table { border-collapse: collapse; }
+
+    /* Display & Layout */
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .flex { display: flex; }
+    .grid { display: grid; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-start { align-items: flex-start; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .justify-end { justify-content: flex-end; }
+    .min-h-screen { min-height: 100vh; }
+    .min-h-0 { min-height: 0; }
+    .min-h-\[190px\] { min-height: 190px; }
+    .max-h-\[320px\] { max-height: 320px; }
+    .min-w-0 { min-width: 0; }
+    .w-full { width: 100%; }
+    .w-4 { width: 1rem; } .h-4 { height: 1rem; }
+    .w-5 { width: 1.25rem; } .h-5 { height: 1.25rem; }
+    .w-6 { width: 1.5rem; } .h-6 { height: 1.5rem; }
+    .w-7 { width: 1.75rem; } .h-7 { height: 1.75rem; }
+    .w-9 { width: 2.25rem; } .h-9 { height: 2.25rem; }
+    .w-10 { width: 2.5rem; } .h-10 { height: 2.5rem; }
+    .w-11 { width: 2.75rem; } .h-11 { height: 2.75rem; }
+    .w-12 { width: 3rem; } .h-12 { height: 3rem; }
+    .w-14 { width: 3.5rem; } .h-14 { height: 3.5rem; }
+    .w-64 { width: 16rem; }
+    .h-2\.5 { height: 0.625rem; }
+    .h-3 { height: 0.75rem; }
+    .h-9 { height: 2.25rem; }
+    .h-full { height: 100%; }
+    .w-\[1px\] { width: 1px; }
+    .max-w-sm { max-width: 24rem; }
+    .max-w-md { max-width: 28rem; }
+    .max-w-2xl { max-width: 42rem; }
+    .max-w-\[80vw\] { max-width: 80vw; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+
+    /* Grid Columns */
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .col-span-1 { grid-column: span 1 / span 1; }
+    .col-span-2 { grid-column: span 2 / span 2; }
+    .col-span-3 { grid-column: span 3 / span 3; }
+    .col-span-4 { grid-column: span 4 / span 4; }
+    .col-span-8 { grid-column: span 8 / span 8; }
+    .col-span-full { grid-column: 1 / -1; }
+
+    /* Spacing */
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-3\.5 { gap: 0.875rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-5 { gap: 1.25rem; }
+    .p-1 { padding: 0.25rem; }
+    .p-1\.5 { padding: 0.375rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .p-8 { padding: 2rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+    .py-12 { padding-top: 3rem; padding-bottom: 3rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-3 { padding-top: 0.75rem; }
+    .pt-4 { padding-top: 1rem; }
+    .pb-1\.5 { padding-bottom: 0.375rem; }
+    .pb-2 { padding-bottom: 0.5rem; }
+    .pb-4 { padding-bottom: 1rem; }
+    .pb-5 { padding-bottom: 1.25rem; }
+    .pb-36 { padding-bottom: 9rem; }
+    .pl-11 { padding-left: 2.75rem; }
+    .pr-10 { padding-right: 2.5rem; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .mt-4 { margin-top: 1rem; }
+    .mb-0\.5 { margin-bottom: 0.125rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .ml-3 { margin-left: 0.75rem; }
+    .my-1 { margin-top: 0.25rem; margin-bottom: 0.25rem; }
+
+    /* Vertical & Divider Spacing */
+    .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
+    .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
+    .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+    .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem; }
+    .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+    .space-y-3\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.875rem; }
+    .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+    .divide-y > :not([hidden]) ~ :not([hidden]) { border-top-width: 1px; }
+    .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #f1f5f9; }
+
+    /* Positioning */
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .fixed { position: fixed; }
+    .sticky { position: sticky; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .inset-y-0 { top: 0; bottom: 0; }
+    .top-0 { top: 0; }
+    .top-2 { top: 0.5rem; }
+    .top-16 { top: 4rem; }
+    .-top-1\.5 { top: -0.375rem; }
+    .right-0 { right: 0; }
+    .right-2 { right: 0.5rem; }
+    .right-3 { right: 0.75rem; }
+    .right-4 { right: 1rem; }
+    .-right-1\.5 { right: -0.375rem; }
+    .bottom-0 { bottom: 0; }
+    .bottom-12 { bottom: 3rem; }
+    .bottom-\[62px\] { bottom: 62px; }
+    .left-0 { left: 0; }
+    .left-3\.5 { left: 0.875rem; }
+    .z-10 { z-index: 10; }
+    .z-20 { z-index: 20; }
+    .z-30 { z-index: 30; }
+    .z-50 { z-index: 50; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-y-auto { overflow-y: auto; }
+    .pointer-events-none { pointer-events: none; }
+    .pointer-events-auto { pointer-events: auto; }
+    .select-none { user-select: none; }
+
+    /* Typography */
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-xs { font-size: 0.75rem; }
+    .text-sm { font-size: 0.875rem; }
+    .text-base { font-size: 1rem; }
+    .text-lg { font-size: 1.125rem; }
+    .text-xl { font-size: 1.25rem; }
+    .text-2xl { font-size: 1.5rem; }
+    .text-3xl { font-size: 1.875rem; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .italic { font-style: italic; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .tracking-wide { letter-spacing: 0.025em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .leading-none { line-height: 1; }
+    .leading-tight { line-height: 1.25; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Colors & Backgrounds */
+    .bg-white { background-color: #ffffff; }
+    .bg-white\/10 { background-color: rgba(255, 255, 255, 0.1); }
+    .bg-white\/15 { background-color: rgba(255, 255, 255, 0.15); }
+    .bg-white\/80 { background-color: rgba(255, 255, 255, 0.8); }
+    .bg-\[\#032257\] { background-color: #032257; }
+    .bg-\[\#073178\] { background-color: #073178; }
+    .bg-\[\#0d6efd\] { background-color: #0d6efd; }
+    .bg-\[\#f1f5fb\] { background-color: #f1f5fb; }
+    .bg-\[\#f4f7fc\] { background-color: #f4f7fc; }
+    .bg-\[\#e3ecfa\] { background-color: #e3ecfa; }
+    .bg-\[\#e8effa\] { background-color: #e8effa; }
+    .bg-slate-50 { background-color: #f8fafc; }
+    .bg-slate-50\/90 { background-color: rgba(248, 250, 252, 0.9); }
+    .bg-slate-100 { background-color: #f1f5f9; }
+    .bg-slate-900\/60 { background-color: rgba(15, 23, 42, 0.6); }
+    .bg-slate-900\/65 { background-color: rgba(15, 23, 42, 0.65); }
+    .bg-blue-50 { background-color: #eff6ff; }
+    .bg-blue-50\/70 { background-color: rgba(239, 246, 255, 0.7); }
+    .bg-blue-100 { background-color: #dbeafe; }
+    .bg-emerald-50\/70 { background-color: rgba(236, 253, 245, 0.7); }
+    .bg-emerald-100 { background-color: #d1fae5; }
+    .bg-emerald-500 { background-color: #10b981; }
+    .bg-emerald-600 { background-color: #059669; }
+    .bg-amber-50 { background-color: #fffbeb; }
+    .bg-amber-400 { background-color: #fbbf24; }
+    .bg-red-50 { background-color: #fef2f2; }
+    .bg-red-100 { background-color: #fee2e2; }
+    .bg-red-500 { background-color: #ef4444; }
+    .bg-red-500\/20 { background-color: rgba(239, 68, 68, 0.2); }
+    .bg-red-600 { background-color: #dc2626; }
+    .bg-gradient-to-r.from-\[\#eef4fc\] { background: linear-gradient(to right, #eef4fc, #e4eefc, #d6e5fa); }
+    .bg-gradient-to-r.from-\[\#032257\] { background: linear-gradient(to right, #032257, #0d6efd); }
+
+    .text-white { color: #ffffff; }
+    .text-\[\#032257\] { color: #032257; }
+    .text-\[\#032257\]\/75 { color: rgba(3, 34, 87, 0.75); }
+    .text-\[\#07378a\] { color: #07378a; }
+    .text-\[\#0d6efd\] { color: #0d6efd; }
+    .text-blue-100 { color: #dbeafe; }
+    .text-blue-200 { color: #bfdbfe; }
+    .text-blue-300 { color: #93c5fd; }
+    .text-blue-700 { color: #1d4ed8; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-slate-500 { color: #64748b; }
+    .text-slate-600 { color: #475569; }
+    .text-slate-700 { color: #334155; }
+    .text-slate-800 { color: #1e293b; }
+    .text-slate-900 { color: #0f172a; }
+    .text-emerald-600 { color: #059669; }
+    .text-emerald-700 { color: #047857; }
+    .text-emerald-900 { color: #064e3b; }
+    .text-indigo-600 { color: #4f46e5; }
+    .text-amber-700 { color: #b45309; }
+    .text-red-200 { color: #fecaca; }
+    .text-red-600 { color: #dc2626; }
+    .text-red-700 { color: #b91c1c; }
+
+    /* Borders & Radius & Shadows */
+    .border { border-width: 1px; }
+    .border-2 { border-width: 2px; }
+    .border-t { border-top-width: 1px; }
+    .border-b { border-bottom-width: 1px; }
+    .border-dashed { border-style: dashed; }
+    .border-white\/15 { border-color: rgba(255, 255, 255, 0.15); }
+    .border-slate-100 { border-color: #f1f5f9; }
+    .border-slate-200 { border-color: #e2e8f0; }
+    .border-slate-200\/80 { border-color: rgba(226, 232, 240, 0.8); }
+    .border-slate-200\/90 { border-color: rgba(226, 232, 240, 0.9); }
+    .border-slate-300 { border-color: #cbd5e1; }
+    .border-slate-400 { border-color: #94a3b8; }
+    .border-\[\#d2e0f7\] { border-color: #d2e0f7; }
+    .border-blue-200 { border-color: #bfdbfe; }
+    .border-blue-200\/80 { border-color: rgba(191, 219, 254, 0.8); }
+    .border-blue-400\/30 { border-color: rgba(96, 165, 250, 0.3); }
+    .border-emerald-200 { border-color: #a7f3d0; }
+    .border-amber-200 { border-color: #fde68a; }
+    .border-red-400\/30 { border-color: rgba(248, 113, 113, 0.3); }
+
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-3xl { border-radius: 1.5rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    .shadow-xs { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+    .shadow-sm { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+    .shadow { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+    .shadow-md { box-shadow: 0 6px 15px -3px rgba(3, 34, 87, 0.14); }
+    .shadow-lg { box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15); }
+    .shadow-xl { box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.22); }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.32); }
+    .shadow-inner { box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.12); }
+
+    /* Interactive States */
+    .transition { transition: all 0.16s ease; }
+    .hover\:bg-white\/10:hover { background-color: rgba(255, 255, 255, 0.1); }
+    .hover\:bg-white\/20:hover { background-color: rgba(255, 255, 255, 0.2); }
+    .hover\:bg-slate-200:hover { background-color: #e2e8f0; }
+    .hover\:bg-blue-100:hover { background-color: #dbeafe; }
+    .hover\:bg-blue-600:hover { background-color: #2563eb; }
+    .hover\:bg-\[\#06327d\]:hover { background-color: #06327d; }
+    .hover\:bg-\[\#d8e5f8\]:hover { background-color: #d8e5f8; }
+    .hover\:bg-emerald-600:hover { background-color: #059669; }
+    .hover\:bg-red-50:hover { background-color: #fef2f2; }
+    .hover\:bg-red-100:hover { background-color: #fee2e2; }
+    .hover\:bg-red-600:hover { background-color: #dc2626; }
+    .hover\:text-red-600:hover { color: #dc2626; }
+    .active\:scale-95:active { transform: scale(0.95); }
+    .active\:scale-\[0\.98\]:active { transform: scale(0.98); }
+    input:focus, select:focus {
+      outline: 2px solid #0d6efd;
+      outline-offset: -1px;
+    }
+
+    /* Responsive Breakpoints (sm: 640px, md: 768px, lg: 1024px) */
+    @media (min-width: 640px) {
+      .sm\:block { display: block; }
+      .sm\:flex-row { flex-direction: row; }
+      .sm\:items-center { align-items: center; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .sm\:col-span-1 { grid-column: span 1 / span 1; }
+      .sm\:col-span-2 { grid-column: span 2 / span 2; }
+      .sm\:col-span-3 { grid-column: span 3 / span 3; }
+      .sm\:col-span-4 { grid-column: span 4 / span 4; }
+      .sm\:col-span-8 { grid-column: span 8 / span 8; }
+      .sm\:w-7 { width: 1.75rem; } .sm\:h-7 { height: 1.75rem; }
+      .sm\:w-8 { width: 2rem; } .sm\:h-8 { height: 2rem; }
+      .sm\:w-11 { width: 2.75rem; } .sm\:h-11 { height: 2.75rem; }
+      .sm\:w-16 { width: 4rem; } .sm\:h-16 { height: 4rem; }
+      .sm\:h-4 { height: 1rem; }
+      .sm\:p-4 { padding: 1rem; }
+      .sm\:p-5 { padding: 1.25rem; }
+      .sm\:p-6 { padding: 1.5rem; }
+      .sm\:px-4 { padding-left: 1rem; padding-right: 1rem; }
+      .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .sm\:py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+      .sm\:gap-3 { gap: 0.75rem; }
+      .sm\:gap-4 { gap: 1rem; }
+      .sm\:text-sm { font-size: 0.875rem; }
+      .sm\:text-base { font-size: 1rem; }
+      .sm\:text-lg { font-size: 1.125rem; }
+      .sm\:text-xl { font-size: 1.25rem; }
+      .sm\:text-2xl { font-size: 1.5rem; }
+      .sm\:text-3xl { font-size: 1.875rem; }
+      .sm\:text-\[15px\] { font-size: 15px; }
+    }
+
+    @media (min-width: 768px) {
+      .md\:flex { display: flex; }
+      .md\:hidden { display: none !important; }
+      .md\:h-screen { height: 100vh; }
+      .md\:h-full { height: 100%; }
+      .md\:overflow-hidden { overflow: hidden; }
+      .md\:w-60 { width: 15rem; }
+      .md\:pb-5 { padding-bottom: 1.25rem; }
+      .md\:pb-6 { padding-bottom: 1.5rem; }
+      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 1024px) {
+      .lg\:w-64 { width: 16rem; }
+      .lg\:p-5 { padding: 1.25rem; }
+      .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .lg\:col-span-6 { grid-column: span 6 / span 6; }
+      .lg\:text-xl { font-size: 1.25rem; }
     }
 
     /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #e2e8f0;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #94a3b8;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #64748b;
-    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
 
     /* Product Card Elevation */
     .product-card {
@@ -50,26 +397,20 @@
       box-shadow: 0 10px 22px -6px rgba(3, 34, 87, 0.18);
       border-color: #93c5fd;
     }
-    .product-card:active {
-      transform: scale(0.96);
-    }
+    .product-card:active { transform: scale(0.96); }
 
     /* Print Styles */
     @media print {
-      body * {
-        visibility: hidden;
-      }
-      #print-receipt-area, #print-receipt-area * {
-        visibility: visible;
-      }
+      body * { visibility: hidden; }
+      #print-receipt-area, #print-receipt-area * { visibility: visible; }
       #print-receipt-area {
         position: fixed;
         left: 0;
         top: 0;
         width: 100%;
         padding: 16px;
-        background: white !important;
-        color: black !important;
+        background: #ffffff !important;
+        color: #000000 !important;
         box-shadow: none !important;
       }
     }
@@ -113,7 +454,7 @@
             </div>
             <div class="text-sm leading-tight">
               <div id="live-date" class="font-semibold text-white">Dec 8, 2026</div>
-              <div id="live-time" class="text-blue-200 font-medium">16:12</div>
+              <div id="live-time" class="text-blue-200 font-medium">19:18</div>
             </div>
           </div>
           <div class="h-9 w-[1px] bg-white/25"></div>
@@ -227,7 +568,7 @@
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
             <!-- Left Column: Search + Products Grid -->
-            <div class="lg:col-span-6 xl:col-span-6 space-y-3.5">
+            <div class="lg:col-span-6 space-y-3.5">
               <!-- Search Input -->
               <div class="relative">
                 <span class="absolute inset-y-0 left-3.5 flex items-center text-slate-400 pointer-events-none">
@@ -241,9 +582,9 @@
                   type="text"
                   oninput="renderPosProducts()"
                   placeholder="Search Product..."
-                  class="w-full pl-11 pr-10 py-2.5 sm:py-3 bg-white border border-slate-200/90 rounded-2xl text-sm sm:text-base text-slate-800 placeholder-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0d6efd] focus:border-transparent transition"
+                  class="w-full pl-11 pr-10 py-2.5 sm:py-3 bg-white border border-slate-200/90 rounded-2xl text-sm sm:text-base text-slate-800 shadow-sm transition"
                 />
-                <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-3 flex items-center text-slate-400 hover:text-slate-600">
+                <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-3 flex items-center text-slate-400">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                   </svg>
@@ -262,13 +603,11 @@
               </div>
 
               <!-- Responsive Product Grid -->
-              <div id="pos-products-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-                <!-- Populated dynamically via JS -->
-              </div>
+              <div id="pos-products-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3"></div>
             </div>
 
             <!-- Right Column: Current Bill Panel -->
-            <div class="lg:col-span-6 xl:col-span-6 bg-white rounded-2xl shadow-md border border-slate-200/80 overflow-hidden flex flex-col">
+            <div class="lg:col-span-6 bg-white rounded-2xl shadow-md border border-slate-200/80 overflow-hidden flex flex-col">
               <!-- Dark Navy Card Header -->
               <div class="bg-[#032257] text-white px-4 py-3 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
@@ -293,9 +632,7 @@
               </div>
 
               <!-- Cart Items List -->
-              <div id="bill-items-container" class="divide-y divide-slate-100 min-h-[190px] max-h-[320px] overflow-y-auto px-3 sm:px-4">
-                <!-- Populated dynamically via JS -->
-              </div>
+              <div id="bill-items-container" class="divide-y divide-slate-100 min-h-[190px] max-h-[320px] overflow-y-auto px-3 sm:px-4"></div>
 
               <!-- Totals & Action Footer -->
               <div class="bg-slate-50/90 border-t border-slate-200/80 p-4 space-y-3.5">
@@ -311,7 +648,7 @@
 
                 <!-- Clear & Checkout / Print Bill Buttons -->
                 <div class="grid grid-cols-12 gap-3 pt-1">
-                  <button onclick="clearBill()" class="col-span-4 sm:col-span-4 py-3 px-3 bg-white hover:bg-red-50 active:scale-[0.98] text-[#032257] hover:text-red-600 border-2 border-slate-200 hover:border-red-200 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-sm transition">
+                  <button onclick="clearBill()" class="col-span-4 sm:col-span-4 py-3 px-3 bg-white hover:bg-red-50 active:scale-[0.98] text-[#032257] hover:text-red-600 border-2 border-slate-200 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-sm transition">
                     <svg class="w-5 h-5 text-[#0d6efd]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                     </svg>
@@ -330,7 +667,7 @@
           </div>
 
           <!-- Bottom Decorative Tagline Banner (Desktop) -->
-          <div class="hidden md:flex relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#eef4fc] via-[#e4eefc] to-[#d6e5fa] border border-blue-200/80 px-6 py-3.5 items-center justify-between shadow-sm">
+          <div class="hidden md:flex relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#eef4fc] border border-blue-200/80 px-6 py-3.5 items-center justify-between shadow-sm">
             <div class="flex items-center gap-4 z-10">
               <div class="w-11 h-11 rounded-xl bg-[#032257] text-white flex items-center justify-center shadow">
                 <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
@@ -360,9 +697,7 @@
             </div>
           </div>
 
-          <div id="sales-history-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            <!-- Populated dynamically via JS -->
-          </div>
+          <div id="sales-history-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
         </section>
 
         <!-- ==================== 3. PRODUCTS MANAGEMENT VIEW ==================== -->
@@ -380,9 +715,7 @@
             </button>
           </div>
 
-          <div id="manage-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            <!-- Populated dynamically via JS -->
-          </div>
+          <div id="manage-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
         </section>
 
         <!-- ==================== 4. STOCK MANAGEMENT VIEW ==================== -->
@@ -397,7 +730,7 @@
 
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse">
+              <table class="w-full text-left">
                 <thead>
                   <tr class="bg-[#e8effa] text-[#032257] text-xs font-bold uppercase">
                     <th class="py-3 px-4">Product</th>
@@ -407,15 +740,13 @@
                     <th class="py-3 px-4 text-right">Quick Action</th>
                   </tr>
                 </thead>
-                <tbody id="stock-table-body" class="divide-y divide-slate-100 text-sm">
-                  <!-- Populated dynamically via JS -->
-                </tbody>
+                <tbody id="stock-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
               </table>
             </div>
           </div>
         </section>
 
-        <!-- ==================== 5. REPORTS VIEW (TODAY, YESTERDAY, WEEKLY, MONTHLY) ==================== -->
+        <!-- ==================== 5. REPORTS VIEW ==================== -->
         <section id="view-reports" class="hidden space-y-4">
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -423,12 +754,11 @@
               <p class="text-xs sm:text-sm text-slate-500">Separate revenue & Cash/UPI breakdown by period</p>
             </div>
 
-            <!-- Period Filter Tabs -->
             <div class="grid grid-cols-4 bg-slate-100 p-1 rounded-xl gap-1">
               <button data-report-period="today" onclick="setReportPeriod('today')" class="report-period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#032257] text-white shadow-sm transition">Today</button>
-              <button data-report-period="yesterday" onclick="setReportPeriod('yesterday')" class="report-period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">Yesterday</button>
-              <button data-report-period="weekly" onclick="setReportPeriod('weekly')" class="report-period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">Weekly</button>
-              <button data-report-period="monthly" onclick="setReportPeriod('monthly')" class="report-period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">Monthly</button>
+              <button data-report-period="yesterday" onclick="setReportPeriod('yesterday')" class="report-period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 transition">Yesterday</button>
+              <button data-report-period="weekly" onclick="setReportPeriod('weekly')" class="report-period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 transition">Weekly</button>
+              <button data-report-period="monthly" onclick="setReportPeriod('monthly')" class="report-period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 transition">Monthly</button>
             </div>
           </div>
 
@@ -456,9 +786,7 @@
               <h3 id="report-breakdown-title" class="font-bold text-[#032257] text-base">Top Selling Products (Today)</h3>
               <span id="report-avg-badge" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">Avg Bill: ₹0</span>
             </div>
-            <div id="report-bars-container" class="space-y-3">
-              <!-- Populated dynamically via JS -->
-            </div>
+            <div id="report-bars-container" class="space-y-3"></div>
           </div>
         </section>
 
@@ -473,15 +801,15 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Store Name</label>
-                <input id="setting-store-name" type="text" value="ShopSmart" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+                <input id="setting-store-name" type="text" value="ShopSmart" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Tagline / Subtitle</label>
-                <input id="setting-subtitle" type="text" value="Retail Billing System" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+                <input id="setting-subtitle" type="text" value="Retail Billing System" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Currency Symbol</label>
-                <select id="setting-currency" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0d6efd]">
+                <select id="setting-currency" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
                   <option value="₹">₹ (INR - Indian Rupee)</option>
                   <option value="$">$ (USD - US Dollar)</option>
                   <option value="€">€ (EUR - Euro)</option>
@@ -489,7 +817,7 @@
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">GST / Tax Percentage (%)</label>
-                <input id="setting-tax-rate" type="number" min="0" max="30" value="5" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+                <input id="setting-tax-rate" type="number" min="0" max="30" value="5" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
               </div>
             </div>
 
@@ -498,7 +826,7 @@
                 <p class="text-sm font-bold text-slate-800">Enable GST / Tax on Bills</p>
                 <p class="text-xs text-slate-500">Automatically calculate tax on top of item subtotal</p>
               </div>
-              <input id="setting-tax-enabled" type="checkbox" class="w-5 h-5 accent-[#0d6efd] rounded cursor-pointer" />
+              <input id="setting-tax-enabled" type="checkbox" class="w-5 h-5 rounded" />
             </div>
 
             <!-- Thermal Printer Connection Section -->
@@ -519,7 +847,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">Connection Type</label>
-                  <select id="setting-printer-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0d6efd]">
+                  <select id="setting-printer-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
                     <option value="bluetooth">Bluetooth Thermal (BLE / SPP)</option>
                     <option value="usb">USB / OTG POS Printer</option>
                     <option value="system">System / Android Print Service</option>
@@ -527,7 +855,7 @@
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">Paper Roll Width</label>
-                  <select id="setting-paper-width" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0d6efd]">
+                  <select id="setting-paper-width" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
                     <option value="58mm">58mm (2 Inch Thermal Roll)</option>
                     <option value="80mm">80mm (3 Inch Thermal Roll)</option>
                   </select>
@@ -559,7 +887,7 @@
     </div>
 
     <!-- ==================== MOBILE FLOATING CART & CHECKOUT BAR (ABOVE FOOTER) ==================== -->
-    <div id="mobile-floating-checkout" class="md:hidden fixed bottom-[62px] left-0 right-0 z-30 px-2.5 pb-1.5 pointer-events-none transition-all duration-200">
+    <div id="mobile-floating-checkout" class="md:hidden fixed bottom-[62px] left-0 right-0 z-30 px-2.5 pb-1.5 pointer-events-none transition">
       <div class="pointer-events-auto bg-[#032257] text-white rounded-2xl shadow-xl border border-blue-400/30 px-3.5 py-2.5 flex items-center justify-between gap-2">
         <button onclick="scrollToMobileBill()" class="flex items-center gap-2.5 text-left min-w-0">
           <div class="relative bg-[#0d6efd] p-2 rounded-xl shrink-0">
@@ -584,7 +912,7 @@
             </svg>
           </button>
 
-          <button onclick="clearBill()" title="Cancel Bill" class="px-2.5 py-2 bg-red-500/20 hover:bg-red-500/35 active:scale-95 text-red-200 border border-red-400/30 font-bold text-xs rounded-xl transition">
+          <button onclick="clearBill()" title="Cancel Bill" class="px-2.5 py-2 bg-red-500/20 active:scale-95 text-red-200 border border-red-400/30 font-bold text-xs rounded-xl transition">
             Cancel
           </button>
         </div>
@@ -592,7 +920,7 @@
     </div>
 
     <!-- ==================== MOBILE FIXED BOTTOM NAVIGATION FOOTER ==================== -->
-    <footer class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 px-2 py-1.5 grid grid-cols-4 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+    <footer class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 px-2 py-1.5 grid grid-cols-4 shadow">
       <button data-mob-nav="billing" onclick="switchTab('billing')" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[#0d6efd] font-bold text-[11px]">
         <svg class="w-5 h-5 mb-0.5" fill="currentColor" viewBox="0 0 20 20">
           <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
@@ -626,7 +954,7 @@
 
   <!-- ==================== MOBILE SLIDE-OVER DRAWER ==================== -->
   <div id="mobile-drawer" class="hidden fixed inset-0 z-50 md:hidden">
-    <div onclick="toggleMobileDrawer(false)" class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+    <div onclick="toggleMobileDrawer(false)" class="absolute inset-0 bg-slate-900/60"></div>
     <div class="relative w-64 max-w-[80vw] h-full bg-[#032257] text-white p-4 flex flex-col justify-between shadow-2xl">
       <div>
         <div class="flex items-center justify-between pb-4 border-b border-white/15">
@@ -650,8 +978,8 @@
   </div>
 
   <!-- ==================== ONE-TAP CASH / UPI PAYMENT POPUP MODAL ==================== -->
-  <div id="payment-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-xs">
-    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-100 overflow-hidden animate-[fadeIn_0.15s_ease-out]">
+  <div id="payment-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-100 overflow-hidden">
       <div class="bg-[#032257] text-white px-5 py-4 flex items-center justify-between">
         <div>
           <h3 class="text-lg font-extrabold">Select Payment Mode</h3>
@@ -672,29 +1000,29 @@
 
         <div class="grid grid-cols-2 gap-3.5">
           <!-- CASH OPTION -->
-          <button onclick="completeInstantPayment('Cash')" class="group p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 hover:bg-emerald-600 hover:border-emerald-600 active:scale-95 transition flex flex-col items-center justify-center gap-2 shadow-sm">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-600 group-hover:bg-white text-white group-hover:text-emerald-600 flex items-center justify-center shadow transition">
+          <button onclick="completeInstantPayment('Cash')" class="p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 hover:bg-emerald-600 active:scale-95 transition flex flex-col items-center justify-center gap-2 shadow-sm">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow">
               <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <rect x="2" y="6" width="20" height="12" rx="2"></rect>
                 <circle cx="12" cy="12" r="2.5"></circle>
                 <path d="M6 12h.01M18 12h.01"></path>
               </svg>
             </div>
-            <span class="text-base font-extrabold text-emerald-900 group-hover:text-white">Cash</span>
-            <span class="text-[11px] font-semibold text-emerald-700 group-hover:text-emerald-100">Instant Print</span>
+            <span class="text-base font-extrabold text-emerald-900">Cash</span>
+            <span class="text-[11px] font-semibold text-emerald-700">Instant Print</span>
           </button>
 
           <!-- UPI OPTION -->
-          <button onclick="completeInstantPayment('UPI')" class="group p-4 rounded-2xl border-2 border-blue-200 bg-blue-50/70 hover:bg-[#0d6efd] hover:border-[#0d6efd] active:scale-95 transition flex flex-col items-center justify-center gap-2 shadow-sm">
-            <div class="w-12 h-12 rounded-2xl bg-[#0d6efd] group-hover:bg-white text-white group-hover:text-[#0d6efd] flex items-center justify-center shadow transition">
+          <button onclick="completeInstantPayment('UPI')" class="p-4 rounded-2xl border-2 border-blue-200 bg-blue-50/70 hover:bg-[#0d6efd] active:scale-95 transition flex flex-col items-center justify-center gap-2 shadow-sm">
+            <div class="w-12 h-12 rounded-2xl bg-[#0d6efd] text-white flex items-center justify-center shadow">
               <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <rect x="7" y="2" width="10" height="20" rx="2"></rect>
                 <path d="M11 18h2"></path>
                 <path d="M10 8l4 4-4 4"></path>
               </svg>
             </div>
-            <span class="text-base font-extrabold text-[#032257] group-hover:text-white">UPI</span>
-            <span class="text-[11px] font-semibold text-blue-700 group-hover:text-blue-100">Instant Print</span>
+            <span class="text-base font-extrabold text-[#032257]">UPI</span>
+            <span class="text-[11px] font-semibold text-blue-700">Instant Print</span>
           </button>
         </div>
       </div>
@@ -702,7 +1030,7 @@
   </div>
 
   <!-- ==================== ADD / EDIT PRODUCT MODAL ==================== -->
-  <div id="product-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-xs">
+  <div id="product-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
       <div class="bg-[#032257] text-white px-5 py-4 flex items-center justify-between">
         <h3 id="product-modal-title" class="text-lg font-bold">Add New Product</h3>
@@ -716,16 +1044,16 @@
         <input type="hidden" id="edit-product-id" />
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Product Name</label>
-          <input id="prod-name-input" type="text" placeholder="e.g. Mango Juice" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+          <input id="prod-name-input" type="text" placeholder="e.g. Mango Juice" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Price</label>
-            <input id="prod-price-input" type="number" min="1" placeholder="50" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+            <input id="prod-price-input" type="number" min="1" placeholder="50" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Initial Stock</label>
-            <input id="prod-stock-input" type="number" min="0" value="30" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+            <input id="prod-stock-input" type="number" min="0" value="30" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -762,7 +1090,7 @@
   </div>
 
   <!-- ==================== RECEIPT PREVIEW / REPRINT MODAL ==================== -->
-  <div id="receipt-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-xs">
+  <div id="receipt-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65">
     <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden">
       <div class="bg-[#032257] text-white px-5 py-3.5 flex items-center justify-between">
         <h3 class="font-bold text-base">Invoice Receipt</h3>
@@ -772,12 +1100,10 @@
           </svg>
         </button>
       </div>
-      <div id="print-receipt-area" class="p-5 font-mono text-xs text-slate-800 space-y-2.5 bg-white">
-        <!-- Populated dynamically for thermal/standard printing -->
-      </div>
+      <div id="print-receipt-area" class="p-5 font-mono text-xs text-slate-800 space-y-2.5 bg-white"></div>
       <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex gap-2.5">
         <button onclick="closeReceiptModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 font-bold text-xs text-slate-700">Close</button>
-        <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-[#032257] text-white font-bold text-xs shadow">Print Again</button>
+        <button onclick="triggerSafePrint()" class="flex-1 py-2.5 rounded-xl bg-[#032257] text-white font-bold text-xs shadow">Print Again</button>
       </div>
     </div>
   </div>
@@ -786,9 +1112,27 @@
   <div id="toast-container" class="fixed top-16 right-4 z-50 space-y-2 pointer-events-none"></div>
 
   <script>
+    // Safe Storage Helper (Prevents SecurityError in Android WebView if DOM Storage isn't enabled yet)
+    const SafeStorage = {
+      mem: {},
+      getItem(key) {
+        try {
+          return window.localStorage ? window.localStorage.getItem(key) : (this.mem[key] || null);
+        } catch (e) {
+          return this.mem[key] || null;
+        }
+      },
+      setItem(key, val) {
+        this.mem[key] = val;
+        try {
+          if (window.localStorage) window.localStorage.setItem(key, val);
+        } catch (e) {}
+      }
+    };
+
     // Custom Crisp Vector SVG Illustrations for Products
     const PRODUCT_SVGS = {
-      apple: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto drop-shadow-sm">
+      apple: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto">
         <defs>
           <radialGradient id="appleGrad" cx="35%" cy="30%" r="65%">
             <stop offset="0%" stop-color="#ff6b6b"/>
@@ -801,47 +1145,46 @@
         <path d="M40 23 C28 19, 16 27, 17 44 C18 59, 28 70, 36 69 C38 69, 39 68, 40 68 C41 68, 42 69, 44 69 C52 70, 62 59, 63 44 C64 27, 52 19, 40 23 Z" fill="url(#appleGrad)"/>
         <ellipse cx="28" cy="34" rx="4" ry="8" transform="rotate(-20 28 34)" fill="#ffffff" opacity="0.35"/>
       </svg>`,
-      banana: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto drop-shadow-sm">
+      banana: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto">
         <path d="M16 44 C26 60, 52 62, 65 34 C67 30, 64 27, 61 30 C50 48, 30 49, 19 39 C16 37, 14 41, 16 44 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
         <path d="M14 37 C25 53, 50 53, 62 25 C64 21, 60 19, 58 22 C48 40, 28 42, 17 32 C14 30, 12 34, 14 37 Z" fill="#fde047" stroke="#eab308" stroke-width="1.5"/>
         <path d="M60 22 L64 17" stroke="#713f12" stroke-width="3" stroke-linecap="round"/>
       </svg>`,
-      milk: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto drop-shadow-sm">
+      milk: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto">
         <polygon points="24,24 40,12 56,24" fill="#3b82f6"/>
         <rect x="24" y="24" width="32" height="44" rx="3" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
         <rect x="24" y="34" width="32" height="22" fill="#2563eb"/>
         <text x="40" y="48" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold" font-family="sans-serif">Milk</text>
         <rect x="35" y="13" width="10" height="5" rx="1.5" fill="#1d4ed8"/>
       </svg>`,
-      bread: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto drop-shadow-sm">
+      bread: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto">
         <path d="M16 36 C16 24, 64 24, 64 36 L62 62 C62 65, 18 65, 18 62 Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.8"/>
         <path d="M22 36 C22 27, 58 27, 58 36 L56 60 L24 60 Z" fill="#fde68a"/>
         <path d="M26 28 Q40 22 54 28" stroke="#92400e" stroke-width="3" fill="none" stroke-linecap="round"/>
       </svg>`,
-      biscuits: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto drop-shadow-sm">
+      biscuits: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto">
         <rect x="12" y="25" width="56" height="32" rx="5" fill="#dc2626" stroke="#991b1b" stroke-width="1.5"/>
         <rect x="18" y="31" width="44" height="20" rx="3" fill="#fef08a"/>
         <text x="40" y="44" text-anchor="middle" fill="#b91c1c" font-size="9" font-weight="800" font-family="sans-serif">Biscuits</text>
       </svg>`,
-      water: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto drop-shadow-sm">
+      water: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto">
         <rect x="34" y="10" width="12" height="6" rx="1.5" fill="#1d4ed8"/>
         <path d="M32 16 L48 16 L51 28 L51 64 C51 67, 29 67, 29 64 L29 28 Z" fill="#bae6fd" stroke="#0284c7" stroke-width="1.6"/>
         <rect x="29" y="36" width="22" height="14" fill="#0ea5e9" opacity="0.85"/>
         <path d="M34 24 L34 58" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
       </svg>`,
-      chips: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto drop-shadow-sm">
+      chips: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto">
         <rect x="20" y="16" width="40" height="50" rx="5" fill="#f97316" stroke="#c2410c" stroke-width="1.6"/>
         <circle cx="40" cy="40" r="13" fill="#fde047" stroke="#dc2626" stroke-width="2"/>
         <text x="40" y="43" text-anchor="middle" fill="#b91c1c" font-size="8.5" font-weight="900" font-family="sans-serif">CHIPS</text>
       </svg>`,
-      orange: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto drop-shadow-sm">
+      orange: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto">
         <circle cx="40" cy="43" r="23" fill="#f97316" stroke="#ea580c" stroke-width="1.5"/>
         <circle cx="33" cy="35" r="5" fill="#fdba74" opacity="0.5"/>
         <path d="M40 20 C44 13, 52 13, 53 18 C48 21, 43 21, 40 20 Z" fill="#16a34a"/>
       </svg>`
     };
 
-    // Helper timestamps for Today, Yesterday, Weekly, Monthly Reports
     const nowTs = Date.now();
     const dayMs = 24 * 60 * 60 * 1000;
 
@@ -951,9 +1294,10 @@
     // Toast Feedback Helper
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
+      if (!container) return;
       const toast = document.createElement('div');
       const bg = type === 'error' ? 'bg-red-600' : type === 'info' ? 'bg-[#032257]' : 'bg-emerald-600';
-      toast.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-200`;
+      toast.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2 transition`;
       toast.textContent = message;
       container.appendChild(toast);
       setTimeout(() => {
@@ -1003,7 +1347,6 @@
         if (el) el.classList.toggle('hidden', v !== tabName);
       });
 
-      // Update Desktop Sidebar Active Styles
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.nav === tabName;
         btn.className = active
@@ -1011,7 +1354,6 @@
           : 'nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-sm text-blue-100 hover:bg-white/10 transition';
       });
 
-      // Update Mobile Footer Active Styles
       document.querySelectorAll('.mob-nav-btn').forEach(btn => {
         const active = btn.dataset.mobNav === tabName;
         btn.className = active
@@ -1019,7 +1361,6 @@
           : 'mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-medium text-[11px]';
       });
 
-      // Render View Specific Data
       if (tabName === 'billing') {
         renderPosProducts();
         renderCurrentBill();
@@ -1038,46 +1379,54 @@
       if (scrollArea) scrollArea.scrollTop = 0;
     }
 
-    // Unified Hardware Back Button Handler (Mobile Browser & Android Studio WebView)
+    // Safe History State Helper (Works on both HTTP/HTTPS and file:///android_asset/index.html)
+    function isFileProtocol() {
+      return window.location && window.location.protocol === 'file:';
+    }
+
+    function pushGuardState(label = state.activeTab) {
+      try {
+        if (isFileProtocol()) {
+          window.history.pushState({ appGuard: true, tab: label }, '');
+        } else {
+          window.history.pushState({ appGuard: true, tab: label }, '', `#${label}`);
+        }
+      } catch (e) {}
+    }
+
     let lastBackPressTime = 0;
 
     function handleHardwareBackPress() {
-      // 1. Close Payment Modal if open
       const payModal = document.getElementById('payment-modal');
       if (payModal && !payModal.classList.contains('hidden')) {
         closePaymentModal();
         return true;
       }
 
-      // 2. Close Receipt Modal if open
       const recModal = document.getElementById('receipt-modal');
       if (recModal && !recModal.classList.contains('hidden')) {
         closeReceiptModal();
         return true;
       }
 
-      // 3. Close Product Modal if open
       const prodModal = document.getElementById('product-modal');
       if (prodModal && !prodModal.classList.contains('hidden')) {
         closeProductModal();
         return true;
       }
 
-      // 4. Close Mobile Slide-over Drawer if open
       const drawer = document.getElementById('mobile-drawer');
       if (drawer && !drawer.classList.contains('hidden')) {
         drawer.classList.add('hidden');
         return true;
       }
 
-      // 5. Close Admin Dropdown if open
       const adminDrop = document.getElementById('admin-dropdown');
       if (adminDrop && !adminDrop.classList.contains('hidden')) {
         adminDrop.classList.add('hidden');
         return true;
       }
 
-      // 6. Go to previous screen in history stack
       if (state.navHistory.length > 1) {
         state.navHistory.pop();
         const prevTab = state.navHistory[state.navHistory.length - 1] || 'billing';
@@ -1085,14 +1434,12 @@
         return true;
       }
 
-      // 7. Return to Billing Home screen if currently on another screen
       if (state.activeTab !== 'billing') {
         state.navHistory = ['billing'];
         switchTab('billing', false);
         return true;
       }
 
-      // 8. On Home Screen: Double back within 2 seconds to exit
       const now = Date.now();
       if (now - lastBackPressTime < 2000) {
         if (window.AndroidApp && typeof window.AndroidApp.exitApp === 'function') {
@@ -1107,16 +1454,15 @@
 
     window.handleHardwareBackPress = handleHardwareBackPress;
 
-    function pushGuardState(label = state.activeTab) {
-      try {
-        window.history.pushState({ appGuard: true, tab: label }, '', `#${label}`);
-      } catch (e) {}
-    }
-
     function setupBackNavigationHandler() {
       try {
-        window.history.replaceState({ appGuard: true, tab: 'billing' }, '', '#billing');
-        window.history.pushState({ appGuard: true, tab: 'billing' }, '', '#billing');
+        if (isFileProtocol()) {
+          window.history.replaceState({ appGuard: true, tab: 'billing' }, '');
+          window.history.pushState({ appGuard: true, tab: 'billing' }, '');
+        } else {
+          window.history.replaceState({ appGuard: true, tab: 'billing' }, '', '#billing');
+          window.history.pushState({ appGuard: true, tab: 'billing' }, '', '#billing');
+        }
       } catch (e) {}
 
       window.addEventListener('popstate', () => {
@@ -1129,19 +1475,17 @@
 
     // Persistent Local Storage for Offline & Android Studio WebView Use
     function persistAppState() {
-      try {
-        localStorage.setItem('shopsmart_pos_v2', JSON.stringify({
-          settings: state.settings,
-          products: state.products,
-          salesHistory: state.salesHistory,
-          nextInvoiceNum: state.nextInvoiceNum
-        }));
-      } catch (e) {}
+      SafeStorage.setItem('shopsmart_pos_v2', JSON.stringify({
+        settings: state.settings,
+        products: state.products,
+        salesHistory: state.salesHistory,
+        nextInvoiceNum: state.nextInvoiceNum
+      }));
     }
 
     function loadPersistedState() {
       try {
-        const raw = localStorage.getItem('shopsmart_pos_v2');
+        const raw = SafeStorage.getItem('shopsmart_pos_v2');
         if (!raw) return;
         const saved = JSON.parse(raw);
         if (saved.settings) Object.assign(state.settings, saved.settings);
@@ -1196,7 +1540,7 @@
           <button
             onclick="addToBill(${p.id})"
             ${outOfStock ? 'disabled' : ''}
-            class="product-card relative bg-white border border-slate-200/90 rounded-2xl p-3 flex flex-col items-center justify-between text-center shadow-xs ${outOfStock ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}"
+            class="product-card relative bg-white border border-slate-200/90 rounded-2xl p-3 flex flex-col items-center justify-between text-center shadow-xs ${outOfStock ? 'opacity-50' : ''}"
           >
             ${qtyBadge}
             <div class="my-1">${PRODUCT_SVGS[p.icon] || PRODUCT_SVGS.apple}</div>
@@ -1283,7 +1627,7 @@
     function renderCurrentBill() {
       const container = document.getElementById('bill-items-container');
       const cur = state.settings.currency;
-      const { subtotal, tax, total, totalQty } = calculateBillTotals();
+      const { subtotal, tax, total } = calculateBillTotals();
 
       document.getElementById('bill-item-count').textContent = `${state.cart.length} ${state.cart.length === 1 ? 'Item' : 'Items'}`;
       document.getElementById('bill-grand-total').textContent = `${cur} ${total}`;
@@ -1310,14 +1654,14 @@
             <div class="hidden sm:block sm:col-span-1 font-semibold text-slate-500">${index + 1}</div>
             <div class="col-span-4 sm:col-span-3 font-bold text-slate-800 truncate">${item.name}</div>
             <div class="col-span-3 sm:col-span-3 flex items-center justify-center gap-1.5">
-              <button onclick="updateQty(${item.productId}, -1)" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-90 font-bold text-slate-700 flex items-center justify-center">−</button>
+              <button onclick="updateQty(${item.productId}, -1)" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 flex items-center justify-center">−</button>
               <span class="w-5 text-center font-bold text-slate-900">${item.qty}</span>
-              <button onclick="updateQty(${item.productId}, 1)" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-90 font-bold text-slate-700 flex items-center justify-center">+</button>
+              <button onclick="updateQty(${item.productId}, 1)" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 flex items-center justify-center">+</button>
             </div>
             <div class="col-span-2 sm:col-span-2 text-right font-medium text-slate-600">${cur}${item.price}</div>
             <div class="col-span-2 sm:col-span-2 text-right font-extrabold text-slate-900">${cur}${item.price * item.qty}</div>
             <div class="col-span-1 sm:col-span-1 flex justify-end">
-              <button onclick="removeFromBill(${item.productId})" title="Remove" class="w-6 h-6 rounded-full bg-red-500 hover:bg-red-600 active:scale-90 text-white flex items-center justify-center shadow-xs">
+              <button onclick="removeFromBill(${item.productId})" title="Remove" class="w-6 h-6 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center shadow-xs">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                 </svg>
@@ -1390,7 +1734,6 @@
         total
       };
 
-      // Deduct stock quantities
       state.cart.forEach(cartItem => {
         const prod = state.products.find(p => p.id === cartItem.productId);
         if (prod) {
@@ -1398,10 +1741,8 @@
         }
       });
 
-      // Populate hidden print receipt area for immediate printing
       populateReceiptArea(invoiceRecord);
 
-      // Feed into history, save persistently, and reset to fresh empty bill
       state.salesHistory.unshift(invoiceRecord);
       state.cart = [];
       closePaymentModal();
@@ -1411,13 +1752,12 @@
 
       showToast(`${paymentMode} Payment Done (${invoiceId}) — Printing...`);
 
-      // Trigger print immediately and return directly to fresh billing screen
       setTimeout(() => {
         sendToThermalPrinter(invoiceRecord);
       }, 150);
     }
 
-    // Thermal Printer Connection & ESC/POS / WebView Print Helper
+    // Thermal Printer Connection & Android WebView Safe Print Helper
     let connectedBleCharacteristic = null;
 
     function updatePrinterStatusUI() {
@@ -1442,7 +1782,6 @@
       state.settings.printerType = pType;
       state.settings.paperWidth = pWidth;
 
-      // 1. Android Studio Native Bridge Support (if exposed by Android WebView)
       if (window.AndroidApp && typeof window.AndroidApp.connectPrinter === 'function') {
         window.AndroidApp.connectPrinter(pType, pWidth);
         state.settings.printerName = `Android ${pType.toUpperCase()} (${pWidth})`;
@@ -1452,7 +1791,6 @@
         return;
       }
 
-      // 2. Web Bluetooth API for BLE Thermal Printers
       if (pType === 'bluetooth' && navigator.bluetooth) {
         try {
           const device = await navigator.bluetooth.requestDevice({
@@ -1479,7 +1817,6 @@
         }
       }
 
-      // 3. USB / System Print Fallback Configuration
       state.settings.printerName = `${pType === 'usb' ? 'USB POS' : 'POS'} Printer (${pWidth})`;
       persistAppState();
       updatePrinterStatusUI();
@@ -1500,16 +1837,28 @@
       return txt;
     }
 
+    function triggerSafePrint() {
+      try {
+        if (window.AndroidApp && typeof window.AndroidApp.printPage === 'function') {
+          window.AndroidApp.printPage();
+          return;
+        }
+        if (typeof window.print === 'function') {
+          window.print();
+        }
+      } catch (e) {
+        showToast('Print preview ready', 'info');
+      }
+    }
+
     async function sendToThermalPrinter(inv) {
       const receiptText = buildEscPosReceiptText(inv);
 
-      // Android Studio Native Thermal Print Bridge
       if (window.AndroidApp && typeof window.AndroidApp.printThermalReceipt === 'function') {
         window.AndroidApp.printThermalReceipt(receiptText, JSON.stringify(inv));
         return;
       }
 
-      // Direct BLE Thermal Print
       if (connectedBleCharacteristic) {
         try {
           const encoder = new TextEncoder();
@@ -1521,10 +1870,7 @@
         } catch (e) {}
       }
 
-      // Standard System / Thermal Print Dialog
-      try {
-        window.print();
-      } catch (e) {}
+      triggerSafePrint();
     }
 
     function testThermalPrint() {
@@ -1769,7 +2115,7 @@
         const active = btn.dataset.reportPeriod === period;
         btn.className = active
           ? 'report-period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#032257] text-white shadow-sm transition'
-          : 'report-period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+          : 'report-period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 transition';
       });
       renderReports();
     }
@@ -1837,7 +2183,7 @@
               <span class="text-[#032257]">${cur}${val}</span>
             </div>
             <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-              <div class="h-full bg-gradient-to-r from-[#032257] to-[#0d6efd] rounded-full" style="width: ${pct}%"></div>
+              <div class="h-full bg-gradient-to-r from-[#032257] rounded-full" style="width: ${pct}%"></div>
             </div>
           </div>
         `;
@@ -1864,14 +2210,20 @@
     }
 
     // Initialize Application
-    window.addEventListener('DOMContentLoaded', () => {
+    function initApp() {
       loadPersistedState();
       setupBackNavigationHandler();
       updateClock();
       setInterval(updateClock, 15000);
       renderPosProducts();
       renderCurrentBill();
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
