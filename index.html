@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ShopSmart - Retail Billing System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5fb;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+
+    /* Product Card Elevation */
+    .product-card {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px -6px rgba(3, 34, 87, 0.18);
+      border-color: #93c5fd;
+    }
+    .product-card:active {
+      transform: scale(0.96);
+    }
+
+    /* Print Styles */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-receipt-area, #print-receipt-area * {
+        visibility: visible;
+      }
+      #print-receipt-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 16px;
+        background: white !important;
+        color: black !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#f1f5fb] text-slate-900 flex flex-col min-h-screen md:h-screen md:overflow-hidden">
+
+  <!-- Main Edge-to-Edge App Shell -->
+  <div class="w-full flex-1 flex flex-col md:h-full bg-[#f4f7fc] overflow-hidden">
+
+    <!-- Top Fixed Navy Header with Curved Bottom Wave -->
+    <header class="sticky top-0 z-30 bg-[#032257] text-white shrink-0 shadow-md">
+      <div class="px-4 sm:px-6 pt-3 pb-5 md:pb-6 flex items-center justify-between relative z-10">
+        <!-- Brand Logo & Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shadow-inner">
+            <svg class="w-7 h-7 sm:w-8 sm:h-8 text-white" viewBox="0 0 48 48" fill="none">
+              <path d="M6 10H12L16.5 29H36L40 15H14" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M16 20H38.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M17.5 24.5H37" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+              <circle cx="19" cy="36.5" r="3" fill="currentColor"/>
+              <circle cx="33.5" cy="36.5" r="3" fill="currentColor"/>
+            </svg>
+          </div>
+          <div>
+            <h1 id="header-store-name" class="text-xl sm:text-2xl font-extrabold tracking-tight leading-none text-white">ShopSmart</h1>
+            <p id="header-store-subtitle" class="text-xs sm:text-sm text-blue-200 font-medium mt-0.5">Retail Billing System</p>
+          </div>
+        </div>
+
+        <!-- Desktop Date/Time & Store Icon -->
+        <div class="hidden md:flex items-center gap-5">
+          <div class="flex items-center gap-3 text-right">
+            <div class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-blue-200">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+            </div>
+            <div class="text-sm leading-tight">
+              <div id="live-date" class="font-semibold text-white">Dec 8, 2026</div>
+              <div id="live-time" class="text-blue-200 font-medium">16:12</div>
+            </div>
+          </div>
+          <div class="h-9 w-[1px] bg-white/25"></div>
+          <button onclick="switchTab('settings')" title="Store Settings" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9l1.5-5h15L21 9M3 9h18M3 9v10a2 2 0 002 2h14a2 2 0 002-2V9M9 21V13h6v8" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Mobile Hamburger Menu Button -->
+        <button onclick="toggleMobileDrawer()" aria-label="Menu" class="md:hidden p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Smooth Wave Curve Transition -->
+      <div class="relative w-full h-3 sm:h-4 overflow-hidden bg-[#032257]">
+        <svg class="absolute bottom-0 left-0 w-full h-full" viewBox="0 0 1440 48" preserveAspectRatio="none">
+          <path fill="#f4f7fc" d="M0,48 L0,24 Q360,0 720,24 T1440,20 L1440,48 Z"></path>
+        </svg>
+      </div>
+    </header>
+
+    <!-- Body Container: Desktop Sidebar + Main Content Area -->
+    <div class="flex flex-1 min-h-0 relative">
+
+      <!-- Desktop Left Sidebar -->
+      <aside class="hidden md:flex md:w-60 lg:w-64 bg-[#032257] text-white flex-col justify-between p-4 shrink-0 select-none">
+        <nav class="space-y-2 mt-1">
+          <button data-nav="billing" onclick="switchTab('billing')" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl font-semibold text-sm transition bg-[#0d6efd] text-white shadow-md">
+            <svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
+            </svg>
+            <span>Billing</span>
+          </button>
+
+          <button data-nav="history" onclick="switchTab('history')" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-sm text-blue-100 hover:bg-white/10 transition">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <span>Sales History</span>
+          </button>
+
+          <button data-nav="products" onclick="switchTab('products')" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-sm text-blue-100 hover:bg-white/10 transition">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+            </svg>
+            <span>Products</span>
+          </button>
+
+          <button data-nav="stock" onclick="switchTab('stock')" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-sm text-blue-100 hover:bg-white/10 transition">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
+            </svg>
+            <span>Stock</span>
+          </button>
+
+          <button data-nav="reports" onclick="switchTab('reports')" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-sm text-blue-100 hover:bg-white/10 transition">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+            <span>Reports</span>
+          </button>
+
+          <button data-nav="settings" onclick="switchTab('settings')" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-sm text-blue-100 hover:bg-white/10 transition">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <span>Settings</span>
+          </button>
+        </nav>
+
+        <!-- Sidebar Bottom Admin & Logout -->
+        <div class="pt-4 border-t border-white/15 space-y-1.5">
+          <div class="relative">
+            <button onclick="toggleAdminMenu()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-blue-100 hover:bg-white/10 transition">
+              <span class="flex items-center gap-3">
+                <svg class="w-5 h-5 text-blue-200" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                </svg>
+                <span id="sidebar-cashier-name">Admin</span>
+              </span>
+              <svg class="w-4 h-4 text-blue-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+            <div id="admin-dropdown" class="hidden absolute bottom-12 left-0 w-full bg-[#073178] border border-white/15 rounded-xl shadow-xl py-1.5 text-xs z-20">
+              <button onclick="setCashier('Admin')" class="w-full text-left px-3.5 py-2 hover:bg-white/10 text-white">Switch to Admin</button>
+              <button onclick="setCashier('Cashier 01')" class="w-full text-left px-3.5 py-2 hover:bg-white/10 text-blue-100">Switch to Cashier 01</button>
+            </div>
+          </div>
+
+          <button onclick="handleLogoutToast()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-blue-200 hover:bg-red-500/20 hover:text-red-200 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+            </svg>
+            <span>Logout</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Workspace Area -->
+      <main id="main-scroll-area" class="flex-1 flex flex-col min-w-0 min-h-0 overflow-y-auto p-3 sm:p-4 lg:p-5 pb-36 md:pb-5">
+
+        <!-- ==================== 1. BILLING POS VIEW ==================== -->
+        <section id="view-billing" class="flex-1 flex flex-col justify-between gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+            <!-- Left Column: Search + Products Grid -->
+            <div class="lg:col-span-6 xl:col-span-6 space-y-3.5">
+              <!-- Search Input -->
+              <div class="relative">
+                <span class="absolute inset-y-0 left-3.5 flex items-center text-slate-400 pointer-events-none">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                </span>
+                <input
+                  id="product-search-input"
+                  type="text"
+                  oninput="renderPosProducts()"
+                  placeholder="Search Product..."
+                  class="w-full pl-11 pr-10 py-2.5 sm:py-3 bg-white border border-slate-200/90 rounded-2xl text-sm sm:text-base text-slate-800 placeholder-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0d6efd] focus:border-transparent transition"
+                />
+                <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-3 flex items-center text-slate-400 hover:text-slate-600">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Products Section Header Bar -->
+              <div class="bg-[#e3ecfa] border border-[#d2e0f7] px-3.5 py-2.5 rounded-xl flex items-center justify-between">
+                <div class="flex items-center gap-2 text-[#032257] font-bold text-sm sm:text-base">
+                  <svg class="w-5 h-5 text-[#032257]" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                  </svg>
+                  <span>Products</span>
+                </div>
+                <span id="product-count-badge" class="text-xs font-semibold text-[#032257]/75 bg-white/80 px-2.5 py-0.5 rounded-full">8 Items</span>
+              </div>
+
+              <!-- Responsive Product Grid -->
+              <div id="pos-products-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                <!-- Populated dynamically via JS -->
+              </div>
+            </div>
+
+            <!-- Right Column: Current Bill Panel -->
+            <div class="lg:col-span-6 xl:col-span-6 bg-white rounded-2xl shadow-md border border-slate-200/80 overflow-hidden flex flex-col">
+              <!-- Dark Navy Card Header -->
+              <div class="bg-[#032257] text-white px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                  </svg>
+                  <h2 class="text-base sm:text-lg font-bold tracking-tight">Current Bill</h2>
+                </div>
+                <span id="bill-item-count" class="text-xs font-semibold bg-white/15 px-2.5 py-1 rounded-full text-blue-100">3 Items</span>
+              </div>
+
+              <!-- Table Column Headings -->
+              <div class="bg-[#e8effa] px-3 sm:px-4 py-2 text-xs font-bold text-slate-700 grid grid-cols-12 items-center border-b border-slate-200">
+                <div class="hidden sm:block sm:col-span-1">#</div>
+                <div class="col-span-4 sm:col-span-3">Product</div>
+                <div class="col-span-3 sm:col-span-3 text-center">Qty</div>
+                <div class="col-span-2 sm:col-span-2 text-right">Price</div>
+                <div class="col-span-2 sm:col-span-2 text-right">Total</div>
+                <div class="col-span-1 sm:col-span-1 text-right"></div>
+              </div>
+
+              <!-- Cart Items List -->
+              <div id="bill-items-container" class="divide-y divide-slate-100 min-h-[190px] max-h-[320px] overflow-y-auto px-3 sm:px-4">
+                <!-- Populated dynamically via JS -->
+              </div>
+
+              <!-- Totals & Action Footer -->
+              <div class="bg-slate-50/90 border-t border-slate-200/80 p-4 space-y-3.5">
+                <div id="tax-summary-row" class="hidden flex items-center justify-between text-xs font-medium text-slate-500">
+                  <span>Subtotal & GST (<span id="tax-rate-label">5</span>%)</span>
+                  <span id="tax-amount-display">₹0</span>
+                </div>
+
+                <div class="flex items-center justify-between">
+                  <span class="text-lg sm:text-xl font-extrabold text-slate-800">Total Amount:</span>
+                  <span id="bill-grand-total" class="text-2xl sm:text-3xl font-extrabold text-[#032257] tracking-tight">₹ 310</span>
+                </div>
+
+                <!-- Clear & Checkout / Print Bill Buttons -->
+                <div class="grid grid-cols-12 gap-3 pt-1">
+                  <button onclick="clearBill()" class="col-span-4 sm:col-span-4 py-3 px-3 bg-white hover:bg-red-50 active:scale-[0.98] text-[#032257] hover:text-red-600 border-2 border-slate-200 hover:border-red-200 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-sm transition">
+                    <svg class="w-5 h-5 text-[#0d6efd]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                    <span>Clear</span>
+                  </button>
+
+                  <button onclick="openPaymentModal()" class="col-span-8 sm:col-span-8 py-3 px-4 bg-[#032257] hover:bg-[#06327d] active:scale-[0.98] text-white rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-md transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                    </svg>
+                    <span>Checkout & Print</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Decorative Tagline Banner (Desktop) -->
+          <div class="hidden md:flex relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#eef4fc] via-[#e4eefc] to-[#d6e5fa] border border-blue-200/80 px-6 py-3.5 items-center justify-between shadow-sm">
+            <div class="flex items-center gap-4 z-10">
+              <div class="w-11 h-11 rounded-xl bg-[#032257] text-white flex items-center justify-center shadow">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M16 6V4a4 4 0 00-8 0v2H4v14a2 2 0 002 2h12a2 2 0 002-2V6h-4zm-6-2a2 2 0 114 0v2h-4V4z"/>
+                </svg>
+              </div>
+              <p class="text-lg lg:text-xl font-bold italic text-[#032257] tracking-wide">
+                Smart Billing... <span class="ml-3 text-[#07378a]">Smart Business...</span>
+              </p>
+            </div>
+            <svg class="absolute right-0 bottom-0 h-full w-64 pointer-events-none" viewBox="0 0 300 80" preserveAspectRatio="none">
+              <path d="M60,80 C130,75 180,25 300,0 L300,80 Z" fill="#032257" opacity="0.92"></path>
+              <path d="M110,80 C175,70 220,35 300,20 L300,80 Z" fill="#0d6efd" opacity="0.75"></path>
+            </svg>
+          </div>
+        </section>
+
+        <!-- ==================== 2. SALES HISTORY VIEW ==================== -->
+        <section id="view-history" class="hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-[#032257]">Sales History</h2>
+              <p class="text-xs sm:text-sm text-slate-500">View completed invoices and reprint receipts</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="history-total-badge" class="px-3 py-1.5 rounded-xl bg-blue-50 text-[#032257] font-bold text-xs sm:text-sm">Total Sales: ₹0</span>
+            </div>
+          </div>
+
+          <div id="sales-history-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </section>
+
+        <!-- ==================== 3. PRODUCTS MANAGEMENT VIEW ==================== -->
+        <section id="view-products" class="hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-[#032257]">Product Catalog</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Add new items or update pricing for your store</p>
+            </div>
+            <button onclick="openProductModal()" class="px-4 py-2.5 bg-[#0d6efd] hover:bg-blue-600 text-white font-bold text-sm rounded-xl shadow flex items-center justify-center gap-2 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+              </svg>
+              <span>Add Product</span>
+            </button>
+          </div>
+
+          <div id="manage-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </section>
+
+        <!-- ==================== 4. STOCK MANAGEMENT VIEW ==================== -->
+        <section id="view-stock" class="hidden space-y-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-[#032257]">Inventory & Stock Levels</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Live stock tracking with instant +10 restock</p>
+            </div>
+            <span id="low-stock-counter" class="px-3 py-1 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 font-bold text-xs">0 Low Stock Alerts</span>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-[#e8effa] text-[#032257] text-xs font-bold uppercase">
+                    <th class="py-3 px-4">Product</th>
+                    <th class="py-3 px-4">Category</th>
+                    <th class="py-3 px-4">Price</th>
+                    <th class="py-3 px-4">Available Stock</th>
+                    <th class="py-3 px-4 text-right">Quick Action</th>
+                  </tr>
+                </thead>
+                <tbody id="stock-table-body" class="divide-y divide-slate-100 text-sm">
+                  <!-- Populated dynamically via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 5. REPORTS VIEW (TODAY, YESTERDAY, WEEKLY, MONTHLY) ==================== -->
+        <section id="view-reports" class="hidden space-y-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-[#032257]">Sales Reports & Analytics</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Separate revenue & Cash/UPI breakdown by period</p>
+            </div>
+
+            <!-- Period Filter Tabs -->
+            <div class="grid grid-cols-4 bg-slate-100 p-1 rounded-xl gap-1">
+              <button data-report-period="today" onclick="setReportPeriod('today')" class="report-period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#032257] text-white shadow-sm transition">Today</button>
+              <button data-report-period="yesterday" onclick="setReportPeriod('yesterday')" class="report-period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">Yesterday</button>
+              <button data-report-period="weekly" onclick="setReportPeriod('weekly')" class="report-period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">Weekly</button>
+              <button data-report-period="monthly" onclick="setReportPeriod('monthly')" class="report-period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">Monthly</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+              <p id="report-rev-title" class="text-xs font-semibold text-slate-500">Today's Revenue</p>
+              <p id="report-revenue" class="text-xl sm:text-2xl font-extrabold text-[#032257] mt-1">₹0</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+              <p class="text-xs font-semibold text-slate-500">Bills Generated</p>
+              <p id="report-bills" class="text-xl sm:text-2xl font-extrabold text-[#0d6efd] mt-1">0</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+              <p class="text-xs font-semibold text-slate-500">Cash Collection</p>
+              <p id="report-cash" class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1">₹0</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+              <p class="text-xs font-semibold text-slate-500">UPI Collection</p>
+              <p id="report-upi" class="text-xl sm:text-2xl font-extrabold text-indigo-600 mt-1">₹0</p>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 id="report-breakdown-title" class="font-bold text-[#032257] text-base">Top Selling Products (Today)</h3>
+              <span id="report-avg-badge" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">Avg Bill: ₹0</span>
+            </div>
+            <div id="report-bars-container" class="space-y-3">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 6. SETTINGS VIEW ==================== -->
+        <section id="view-settings" class="hidden space-y-4">
+          <div class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm max-w-2xl space-y-4">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-[#032257]">Store & Billing Settings</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Customize receipt header, currency symbol, and GST options</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Store Name</label>
+                <input id="setting-store-name" type="text" value="ShopSmart" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tagline / Subtitle</label>
+                <input id="setting-subtitle" type="text" value="Retail Billing System" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Currency Symbol</label>
+                <select id="setting-currency" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0d6efd]">
+                  <option value="₹">₹ (INR - Indian Rupee)</option>
+                  <option value="$">$ (USD - US Dollar)</option>
+                  <option value="€">€ (EUR - Euro)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">GST / Tax Percentage (%)</label>
+                <input id="setting-tax-rate" type="number" min="0" max="30" value="5" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+              <div>
+                <p class="text-sm font-bold text-slate-800">Enable GST / Tax on Bills</p>
+                <p class="text-xs text-slate-500">Automatically calculate tax on top of item subtotal</p>
+              </div>
+              <input id="setting-tax-enabled" type="checkbox" class="w-5 h-5 accent-[#0d6efd] rounded cursor-pointer" />
+            </div>
+
+            <!-- Thermal Printer Connection Section -->
+            <div class="pt-4 border-t border-slate-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold text-[#032257] flex items-center gap-2">
+                    <svg class="w-4 h-4 text-[#0d6efd]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                    </svg>
+                    <span>Thermal Printer Connection</span>
+                  </h3>
+                  <p class="text-xs text-slate-500">Connect 58mm / 80mm Bluetooth or USB POS thermal printer</p>
+                </div>
+                <span id="printer-status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">Not Connected</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Connection Type</label>
+                  <select id="setting-printer-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0d6efd]">
+                    <option value="bluetooth">Bluetooth Thermal (BLE / SPP)</option>
+                    <option value="usb">USB / OTG POS Printer</option>
+                    <option value="system">System / Android Print Service</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Paper Roll Width</label>
+                  <select id="setting-paper-width" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0d6efd]">
+                    <option value="58mm">58mm (2 Inch Thermal Roll)</option>
+                    <option value="80mm">80mm (3 Inch Thermal Roll)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                <button type="button" onclick="connectThermalPrinter()" class="px-4 py-2 rounded-xl bg-[#0d6efd] hover:bg-blue-600 text-white font-bold text-xs sm:text-sm shadow-xs flex items-center gap-1.5 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/>
+                  </svg>
+                  <span id="connect-printer-btn-text">Connect Printer</span>
+                </button>
+                <button type="button" onclick="testThermalPrint()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm transition">
+                  Test Print
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button onclick="saveSettings()" class="px-5 py-2.5 bg-[#032257] hover:bg-[#06327d] text-white font-bold text-sm rounded-xl shadow transition">
+                Save Settings
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- ==================== MOBILE FLOATING CART & CHECKOUT BAR (ABOVE FOOTER) ==================== -->
+    <div id="mobile-floating-checkout" class="md:hidden fixed bottom-[62px] left-0 right-0 z-30 px-2.5 pb-1.5 pointer-events-none transition-all duration-200">
+      <div class="pointer-events-auto bg-[#032257] text-white rounded-2xl shadow-xl border border-blue-400/30 px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <button onclick="scrollToMobileBill()" class="flex items-center gap-2.5 text-left min-w-0">
+          <div class="relative bg-[#0d6efd] p-2 rounded-xl shrink-0">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="9" cy="21" r="1"></circle>
+              <circle cx="20" cy="21" r="1"></circle>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            <span id="mobile-float-badge" class="absolute -top-1.5 -right-1.5 bg-amber-400 text-[#032257] text-[10px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center">4</span>
+          </div>
+          <div class="truncate">
+            <div class="text-[11px] text-blue-200 font-medium leading-tight"><span id="mobile-float-items">4 items</span> added</div>
+            <div id="mobile-float-total" class="text-base font-extrabold text-white leading-tight">₹ 310</div>
+          </div>
+        </button>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openPaymentModal()" class="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-extrabold text-xs sm:text-sm rounded-xl shadow flex items-center gap-1.5 transition">
+            <span>Checkout</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+          </button>
+
+          <button onclick="clearBill()" title="Cancel Bill" class="px-2.5 py-2 bg-red-500/20 hover:bg-red-500/35 active:scale-95 text-red-200 border border-red-400/30 font-bold text-xs rounded-xl transition">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MOBILE FIXED BOTTOM NAVIGATION FOOTER ==================== -->
+    <footer class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 px-2 py-1.5 grid grid-cols-4 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+      <button data-mob-nav="billing" onclick="switchTab('billing')" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[#0d6efd] font-bold text-[11px]">
+        <svg class="w-5 h-5 mb-0.5" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
+        </svg>
+        <span>Billing</span>
+      </button>
+
+      <button data-mob-nav="history" onclick="switchTab('history')" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-medium text-[11px]">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span>History</span>
+      </button>
+
+      <button data-mob-nav="products" onclick="switchTab('products')" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-medium text-[11px]">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+        </svg>
+        <span>Products</span>
+      </button>
+
+      <button data-mob-nav="settings" onclick="switchTab('settings')" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-medium text-[11px]">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        <span>Settings</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- ==================== MOBILE SLIDE-OVER DRAWER ==================== -->
+  <div id="mobile-drawer" class="hidden fixed inset-0 z-50 md:hidden">
+    <div onclick="toggleMobileDrawer(false)" class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+    <div class="relative w-64 max-w-[80vw] h-full bg-[#032257] text-white p-4 flex flex-col justify-between shadow-2xl">
+      <div>
+        <div class="flex items-center justify-between pb-4 border-b border-white/15">
+          <span class="font-extrabold text-lg">ShopSmart Menu</span>
+          <button onclick="toggleMobileDrawer(false)" class="p-1.5 rounded-lg bg-white/10 text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+        <nav class="mt-4 space-y-1.5">
+          <button onclick="switchTab('billing'); toggleMobileDrawer(false);" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 font-semibold text-sm">Billing POS</button>
+          <button onclick="switchTab('history'); toggleMobileDrawer(false);" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 font-semibold text-sm">Sales History</button>
+          <button onclick="switchTab('products'); toggleMobileDrawer(false);" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 font-semibold text-sm">Manage Products</button>
+          <button onclick="switchTab('stock'); toggleMobileDrawer(false);" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 font-semibold text-sm">Stock Inventory</button>
+          <button onclick="switchTab('reports'); toggleMobileDrawer(false);" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 font-semibold text-sm">Sales Reports</button>
+          <button onclick="switchTab('settings'); toggleMobileDrawer(false);" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 font-semibold text-sm">Settings</button>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ONE-TAP CASH / UPI PAYMENT POPUP MODAL ==================== -->
+  <div id="payment-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-xs">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-100 overflow-hidden animate-[fadeIn_0.15s_ease-out]">
+      <div class="bg-[#032257] text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold">Select Payment Mode</h3>
+          <p class="text-xs text-blue-200">Tap Cash or UPI to save & print immediately</p>
+        </div>
+        <button onclick="closePaymentModal()" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-center">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Payable Amount</span>
+          <div id="payment-modal-amount" class="text-3xl font-extrabold text-[#032257] mt-0.5">₹ 310</div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3.5">
+          <!-- CASH OPTION -->
+          <button onclick="completeInstantPayment('Cash')" class="group p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 hover:bg-emerald-600 hover:border-emerald-600 active:scale-95 transition flex flex-col items-center justify-center gap-2 shadow-sm">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-600 group-hover:bg-white text-white group-hover:text-emerald-600 flex items-center justify-center shadow transition">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                <circle cx="12" cy="12" r="2.5"></circle>
+                <path d="M6 12h.01M18 12h.01"></path>
+              </svg>
+            </div>
+            <span class="text-base font-extrabold text-emerald-900 group-hover:text-white">Cash</span>
+            <span class="text-[11px] font-semibold text-emerald-700 group-hover:text-emerald-100">Instant Print</span>
+          </button>
+
+          <!-- UPI OPTION -->
+          <button onclick="completeInstantPayment('UPI')" class="group p-4 rounded-2xl border-2 border-blue-200 bg-blue-50/70 hover:bg-[#0d6efd] hover:border-[#0d6efd] active:scale-95 transition flex flex-col items-center justify-center gap-2 shadow-sm">
+            <div class="w-12 h-12 rounded-2xl bg-[#0d6efd] group-hover:bg-white text-white group-hover:text-[#0d6efd] flex items-center justify-center shadow transition">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <rect x="7" y="2" width="10" height="20" rx="2"></rect>
+                <path d="M11 18h2"></path>
+                <path d="M10 8l4 4-4 4"></path>
+              </svg>
+            </div>
+            <span class="text-base font-extrabold text-[#032257] group-hover:text-white">UPI</span>
+            <span class="text-[11px] font-semibold text-blue-700 group-hover:text-blue-100">Instant Print</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADD / EDIT PRODUCT MODAL ==================== -->
+  <div id="product-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-xs">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
+      <div class="bg-[#032257] text-white px-5 py-4 flex items-center justify-between">
+        <h3 id="product-modal-title" class="text-lg font-bold">Add New Product</h3>
+        <button onclick="closeProductModal()" class="p-1 rounded-lg bg-white/10 hover:bg-white/20">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3.5">
+        <input type="hidden" id="edit-product-id" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Product Name</label>
+          <input id="prod-name-input" type="text" placeholder="e.g. Mango Juice" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Price</label>
+            <input id="prod-price-input" type="number" min="1" placeholder="50" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Initial Stock</label>
+            <input id="prod-stock-input" type="number" min="0" value="30" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Category</label>
+            <select id="prod-category-input" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="Fruits">Fruits</option>
+              <option value="Dairy">Dairy</option>
+              <option value="Bakery">Bakery</option>
+              <option value="Snacks">Snacks</option>
+              <option value="Beverages">Beverages</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Icon Art</label>
+            <select id="prod-icon-input" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="apple">Apple</option>
+              <option value="banana">Banana</option>
+              <option value="milk">Milk Carton</option>
+              <option value="bread">Bread Loaf</option>
+              <option value="biscuits">Biscuits Pack</option>
+              <option value="water">Water Bottle</option>
+              <option value="chips">Chips Bag</option>
+              <option value="orange">Orange</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button onclick="closeProductModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-bold text-sm">Cancel</button>
+          <button onclick="saveProductForm()" class="px-5 py-2 rounded-xl bg-[#032257] text-white font-bold text-sm shadow">Save Product</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RECEIPT PREVIEW / REPRINT MODAL ==================== -->
+  <div id="receipt-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-xs">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden">
+      <div class="bg-[#032257] text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="font-bold text-base">Invoice Receipt</h3>
+        <button onclick="closeReceiptModal()" class="p-1 rounded-lg bg-white/10 text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="print-receipt-area" class="p-5 font-mono text-xs text-slate-800 space-y-2.5 bg-white">
+        <!-- Populated dynamically for thermal/standard printing -->
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex gap-2.5">
+        <button onclick="closeReceiptModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 font-bold text-xs text-slate-700">Close</button>
+        <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-[#032257] text-white font-bold text-xs shadow">Print Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed top-16 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // Custom Crisp Vector SVG Illustrations for Products
+    const PRODUCT_SVGS = {
+      apple: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto drop-shadow-sm">
+        <defs>
+          <radialGradient id="appleGrad" cx="35%" cy="30%" r="65%">
+            <stop offset="0%" stop-color="#ff6b6b"/>
+            <stop offset="55%" stop-color="#dc2626"/>
+            <stop offset="100%" stop-color="#7f1d1d"/>
+          </radialGradient>
+        </defs>
+        <path d="M40 21 C40 13, 45 9, 49 8" stroke="#5c3a21" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+        <path d="M41 16 C48 10, 57 12, 56 18 C51 21, 44 19, 41 16 Z" fill="#16a34a"/>
+        <path d="M40 23 C28 19, 16 27, 17 44 C18 59, 28 70, 36 69 C38 69, 39 68, 40 68 C41 68, 42 69, 44 69 C52 70, 62 59, 63 44 C64 27, 52 19, 40 23 Z" fill="url(#appleGrad)"/>
+        <ellipse cx="28" cy="34" rx="4" ry="8" transform="rotate(-20 28 34)" fill="#ffffff" opacity="0.35"/>
+      </svg>`,
+      banana: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto drop-shadow-sm">
+        <path d="M16 44 C26 60, 52 62, 65 34 C67 30, 64 27, 61 30 C50 48, 30 49, 19 39 C16 37, 14 41, 16 44 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+        <path d="M14 37 C25 53, 50 53, 62 25 C64 21, 60 19, 58 22 C48 40, 28 42, 17 32 C14 30, 12 34, 14 37 Z" fill="#fde047" stroke="#eab308" stroke-width="1.5"/>
+        <path d="M60 22 L64 17" stroke="#713f12" stroke-width="3" stroke-linecap="round"/>
+      </svg>`,
+      milk: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto drop-shadow-sm">
+        <polygon points="24,24 40,12 56,24" fill="#3b82f6"/>
+        <rect x="24" y="24" width="32" height="44" rx="3" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+        <rect x="24" y="34" width="32" height="22" fill="#2563eb"/>
+        <text x="40" y="48" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold" font-family="sans-serif">Milk</text>
+        <rect x="35" y="13" width="10" height="5" rx="1.5" fill="#1d4ed8"/>
+      </svg>`,
+      bread: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto drop-shadow-sm">
+        <path d="M16 36 C16 24, 64 24, 64 36 L62 62 C62 65, 18 65, 18 62 Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.8"/>
+        <path d="M22 36 C22 27, 58 27, 58 36 L56 60 L24 60 Z" fill="#fde68a"/>
+        <path d="M26 28 Q40 22 54 28" stroke="#92400e" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>`,
+      biscuits: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto drop-shadow-sm">
+        <rect x="12" y="25" width="56" height="32" rx="5" fill="#dc2626" stroke="#991b1b" stroke-width="1.5"/>
+        <rect x="18" y="31" width="44" height="20" rx="3" fill="#fef08a"/>
+        <text x="40" y="44" text-anchor="middle" fill="#b91c1c" font-size="9" font-weight="800" font-family="sans-serif">Biscuits</text>
+      </svg>`,
+      water: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto drop-shadow-sm">
+        <rect x="34" y="10" width="12" height="6" rx="1.5" fill="#1d4ed8"/>
+        <path d="M32 16 L48 16 L51 28 L51 64 C51 67, 29 67, 29 64 L29 28 Z" fill="#bae6fd" stroke="#0284c7" stroke-width="1.6"/>
+        <rect x="29" y="36" width="22" height="14" fill="#0ea5e9" opacity="0.85"/>
+        <path d="M34 24 L34 58" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+      </svg>`,
+      chips: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto drop-shadow-sm">
+        <rect x="20" y="16" width="40" height="50" rx="5" fill="#f97316" stroke="#c2410c" stroke-width="1.6"/>
+        <circle cx="40" cy="40" r="13" fill="#fde047" stroke="#dc2626" stroke-width="2"/>
+        <text x="40" y="43" text-anchor="middle" fill="#b91c1c" font-size="8.5" font-weight="900" font-family="sans-serif">CHIPS</text>
+      </svg>`,
+      orange: `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto drop-shadow-sm">
+        <circle cx="40" cy="43" r="23" fill="#f97316" stroke="#ea580c" stroke-width="1.5"/>
+        <circle cx="33" cy="35" r="5" fill="#fdba74" opacity="0.5"/>
+        <path d="M40 20 C44 13, 52 13, 53 18 C48 21, 43 21, 40 20 Z" fill="#16a34a"/>
+      </svg>`
+    };
+
+    // Helper timestamps for Today, Yesterday, Weekly, Monthly Reports
+    const nowTs = Date.now();
+    const dayMs = 24 * 60 * 60 * 1000;
+
+    // Application State
+    const state = {
+      activeTab: 'billing',
+      navHistory: ['billing'],
+      reportPeriod: 'today',
+      settings: {
+        storeName: 'ShopSmart',
+        subtitle: 'Retail Billing System',
+        currency: '₹',
+        taxEnabled: false,
+        taxRate: 5,
+        cashier: 'Admin',
+        printerType: 'bluetooth',
+        paperWidth: '58mm',
+        printerName: ''
+      },
+      products: [
+        { id: 1, name: 'Apple', price: 120, stock: 45, category: 'Fruits', icon: 'apple' },
+        { id: 2, name: 'Banana', price: 60, stock: 60, category: 'Fruits', icon: 'banana' },
+        { id: 3, name: 'Milk', price: 70, stock: 32, category: 'Dairy', icon: 'milk' },
+        { id: 4, name: 'Bread', price: 40, stock: 28, category: 'Bakery', icon: 'bread' },
+        { id: 5, name: 'Biscuits', price: 30, stock: 50, category: 'Snacks', icon: 'biscuits' },
+        { id: 6, name: 'Water', price: 20, stock: 80, category: 'Beverages', icon: 'water' },
+        { id: 7, name: 'Chips', price: 30, stock: 40, category: 'Snacks', icon: 'chips' },
+        { id: 8, name: 'Orange', price: 80, stock: 35, category: 'Fruits', icon: 'orange' }
+      ],
+      cart: [
+        { productId: 1, name: 'Apple', price: 120, qty: 1 },
+        { productId: 2, name: 'Banana', price: 60, qty: 2 },
+        { productId: 3, name: 'Milk', price: 70, qty: 1 }
+      ],
+      salesHistory: [
+        {
+          invoiceId: 'INV-1004',
+          timestamp: nowTs - 1000 * 60 * 45,
+          dateStr: 'Today, 15:25',
+          paymentMode: 'UPI',
+          items: [
+            { name: 'Apple', qty: 2, price: 120 },
+            { name: 'Milk', qty: 1, price: 70 }
+          ],
+          subtotal: 310,
+          tax: 0,
+          total: 310
+        },
+        {
+          invoiceId: 'INV-1003',
+          timestamp: nowTs - dayMs,
+          dateStr: 'Yesterday, 18:10',
+          paymentMode: 'Cash',
+          items: [
+            { name: 'Orange', qty: 2, price: 80 },
+            { name: 'Bread', qty: 2, price: 40 },
+            { name: 'Biscuits', qty: 2, price: 30 }
+          ],
+          subtotal: 300,
+          tax: 0,
+          total: 300
+        },
+        {
+          invoiceId: 'INV-1002',
+          timestamp: nowTs - 3 * dayMs,
+          dateStr: '3 Days Ago',
+          paymentMode: 'UPI',
+          items: [
+            { name: 'Banana', qty: 3, price: 60 },
+            { name: 'Chips', qty: 4, price: 30 },
+            { name: 'Water', qty: 3, price: 20 }
+          ],
+          subtotal: 360,
+          tax: 0,
+          total: 360
+        },
+        {
+          invoiceId: 'INV-1001',
+          timestamp: nowTs - 12 * dayMs,
+          dateStr: '12 Days Ago',
+          paymentMode: 'Cash',
+          items: [
+            { name: 'Apple', qty: 3, price: 120 },
+            { name: 'Milk', qty: 2, price: 70 }
+          ],
+          subtotal: 500,
+          tax: 0,
+          total: 500
+        }
+      ],
+      nextInvoiceNum: 1005
+    };
+
+    // Live Clock Updater
+    function updateClock() {
+      const now = new Date();
+      const dateEl = document.getElementById('live-date');
+      const timeEl = document.getElementById('live-time');
+      if (dateEl) {
+        dateEl.textContent = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+      if (timeEl) {
+        timeEl.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+      }
+    }
+
+    // Toast Feedback Helper
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bg = type === 'error' ? 'bg-red-600' : type === 'info' ? 'bg-[#032257]' : 'bg-emerald-600';
+      toast.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-200`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 220);
+      }, 2200);
+    }
+
+    // Mobile Drawer & Admin Dropdown Toggles
+    function toggleMobileDrawer(forceState) {
+      const drawer = document.getElementById('mobile-drawer');
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : drawer.classList.contains('hidden');
+      if (shouldOpen) {
+        drawer.classList.remove('hidden');
+        pushGuardState('drawer');
+      } else {
+        drawer.classList.add('hidden');
+      }
+    }
+
+    function toggleAdminMenu() {
+      document.getElementById('admin-dropdown').classList.toggle('hidden');
+    }
+
+    function setCashier(name) {
+      state.settings.cashier = name;
+      document.getElementById('sidebar-cashier-name').textContent = name;
+      document.getElementById('admin-dropdown').classList.add('hidden');
+      showToast(`Active operator: ${name}`, 'info');
+    }
+
+    function handleLogoutToast() {
+      showToast('Session locked — Logged in as Admin', 'info');
+    }
+
+    // Navigation Tab Switcher with Back Stack Support
+    function switchTab(tabName, pushHistory = true) {
+      if (pushHistory && state.activeTab !== tabName) {
+        state.navHistory.push(tabName);
+        pushGuardState(tabName);
+      }
+
+      state.activeTab = tabName;
+      const views = ['billing', 'history', 'products', 'stock', 'reports', 'settings'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== tabName);
+      });
+
+      // Update Desktop Sidebar Active Styles
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === tabName;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl font-semibold text-sm transition bg-[#0d6efd] text-white shadow-md'
+          : 'nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium text-sm text-blue-100 hover:bg-white/10 transition';
+      });
+
+      // Update Mobile Footer Active Styles
+      document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+        const active = btn.dataset.mobNav === tabName;
+        btn.className = active
+          ? 'mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[#0d6efd] font-bold text-[11px]'
+          : 'mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-medium text-[11px]';
+      });
+
+      // Render View Specific Data
+      if (tabName === 'billing') {
+        renderPosProducts();
+        renderCurrentBill();
+      } else if (tabName === 'history') {
+        renderSalesHistory();
+      } else if (tabName === 'products') {
+        renderManageProducts();
+      } else if (tabName === 'stock') {
+        renderStock();
+      } else if (tabName === 'reports') {
+        renderReports();
+      }
+
+      updateMobileFloatingBar();
+      const scrollArea = document.getElementById('main-scroll-area');
+      if (scrollArea) scrollArea.scrollTop = 0;
+    }
+
+    // Unified Hardware Back Button Handler (Mobile Browser & Android Studio WebView)
+    let lastBackPressTime = 0;
+
+    function handleHardwareBackPress() {
+      // 1. Close Payment Modal if open
+      const payModal = document.getElementById('payment-modal');
+      if (payModal && !payModal.classList.contains('hidden')) {
+        closePaymentModal();
+        return true;
+      }
+
+      // 2. Close Receipt Modal if open
+      const recModal = document.getElementById('receipt-modal');
+      if (recModal && !recModal.classList.contains('hidden')) {
+        closeReceiptModal();
+        return true;
+      }
+
+      // 3. Close Product Modal if open
+      const prodModal = document.getElementById('product-modal');
+      if (prodModal && !prodModal.classList.contains('hidden')) {
+        closeProductModal();
+        return true;
+      }
+
+      // 4. Close Mobile Slide-over Drawer if open
+      const drawer = document.getElementById('mobile-drawer');
+      if (drawer && !drawer.classList.contains('hidden')) {
+        drawer.classList.add('hidden');
+        return true;
+      }
+
+      // 5. Close Admin Dropdown if open
+      const adminDrop = document.getElementById('admin-dropdown');
+      if (adminDrop && !adminDrop.classList.contains('hidden')) {
+        adminDrop.classList.add('hidden');
+        return true;
+      }
+
+      // 6. Go to previous screen in history stack
+      if (state.navHistory.length > 1) {
+        state.navHistory.pop();
+        const prevTab = state.navHistory[state.navHistory.length - 1] || 'billing';
+        switchTab(prevTab, false);
+        return true;
+      }
+
+      // 7. Return to Billing Home screen if currently on another screen
+      if (state.activeTab !== 'billing') {
+        state.navHistory = ['billing'];
+        switchTab('billing', false);
+        return true;
+      }
+
+      // 8. On Home Screen: Double back within 2 seconds to exit
+      const now = Date.now();
+      if (now - lastBackPressTime < 2000) {
+        if (window.AndroidApp && typeof window.AndroidApp.exitApp === 'function') {
+          window.AndroidApp.exitApp();
+        }
+        return false;
+      }
+      lastBackPressTime = now;
+      showToast('Press back again to exit ShopSmart', 'info');
+      return true;
+    }
+
+    window.handleHardwareBackPress = handleHardwareBackPress;
+
+    function pushGuardState(label = state.activeTab) {
+      try {
+        window.history.pushState({ appGuard: true, tab: label }, '', `#${label}`);
+      } catch (e) {}
+    }
+
+    function setupBackNavigationHandler() {
+      try {
+        window.history.replaceState({ appGuard: true, tab: 'billing' }, '', '#billing');
+        window.history.pushState({ appGuard: true, tab: 'billing' }, '', '#billing');
+      } catch (e) {}
+
+      window.addEventListener('popstate', () => {
+        const handled = handleHardwareBackPress();
+        if (handled) {
+          pushGuardState(state.activeTab);
+        }
+      });
+    }
+
+    // Persistent Local Storage for Offline & Android Studio WebView Use
+    function persistAppState() {
+      try {
+        localStorage.setItem('shopsmart_pos_v2', JSON.stringify({
+          settings: state.settings,
+          products: state.products,
+          salesHistory: state.salesHistory,
+          nextInvoiceNum: state.nextInvoiceNum
+        }));
+      } catch (e) {}
+    }
+
+    function loadPersistedState() {
+      try {
+        const raw = localStorage.getItem('shopsmart_pos_v2');
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved.settings) Object.assign(state.settings, saved.settings);
+        if (Array.isArray(saved.products) && saved.products.length > 0) state.products = saved.products;
+        if (Array.isArray(saved.salesHistory)) state.salesHistory = saved.salesHistory;
+        if (saved.nextInvoiceNum) state.nextInvoiceNum = saved.nextInvoiceNum;
+
+        document.getElementById('header-store-name').textContent = state.settings.storeName;
+        document.getElementById('header-store-subtitle').textContent = state.settings.subtitle;
+        document.getElementById('setting-store-name').value = state.settings.storeName;
+        document.getElementById('setting-subtitle').value = state.settings.subtitle;
+        document.getElementById('setting-currency').value = state.settings.currency;
+        document.getElementById('setting-tax-rate').value = state.settings.taxRate;
+        document.getElementById('setting-tax-enabled').checked = state.settings.taxEnabled;
+        if (document.getElementById('setting-printer-type')) {
+          document.getElementById('setting-printer-type').value = state.settings.printerType || 'bluetooth';
+          document.getElementById('setting-paper-width').value = state.settings.paperWidth || '58mm';
+          updatePrinterStatusUI();
+        }
+      } catch (e) {}
+    }
+
+    // Render POS Products Grid
+    function renderPosProducts() {
+      const grid = document.getElementById('pos-products-grid');
+      const searchInput = document.getElementById('product-search-input');
+      const clearBtn = document.getElementById('clear-search-btn');
+      const query = (searchInput.value || '').trim().toLowerCase();
+
+      clearBtn.classList.toggle('hidden', query.length === 0);
+
+      const filtered = state.products.filter(p =>
+        p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query)
+      );
+
+      document.getElementById('product-count-badge').textContent = `${filtered.length} Items`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-slate-400 text-sm font-medium border border-slate-200">No products found matching "${query}"</div>`;
+        return;
+      }
+
+      const cur = state.settings.currency;
+      grid.innerHTML = filtered.map(p => {
+        const inCart = state.cart.find(c => c.productId === p.id);
+        const qtyBadge = inCart
+          ? `<span class="absolute top-2 right-2 bg-[#0d6efd] text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full shadow">${inCart.qty}</span>`
+          : '';
+        const outOfStock = p.stock <= 0;
+
+        return `
+          <button
+            onclick="addToBill(${p.id})"
+            ${outOfStock ? 'disabled' : ''}
+            class="product-card relative bg-white border border-slate-200/90 rounded-2xl p-3 flex flex-col items-center justify-between text-center shadow-xs ${outOfStock ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}"
+          >
+            ${qtyBadge}
+            <div class="my-1">${PRODUCT_SVGS[p.icon] || PRODUCT_SVGS.apple}</div>
+            <div class="mt-1.5 w-full">
+              <div class="font-bold text-slate-800 text-sm sm:text-[15px] truncate">${p.name}</div>
+              <div class="font-extrabold text-[#032257] text-xs sm:text-sm mt-0.5">${cur}${p.price}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function clearSearch() {
+      document.getElementById('product-search-input').value = '';
+      renderPosProducts();
+    }
+
+    // Cart Operations
+    function addToBill(productId) {
+      const prod = state.products.find(p => p.id === productId);
+      if (!prod) return;
+      if (prod.stock <= 0) {
+        showToast(`${prod.name} is out of stock!`, 'error');
+        return;
+      }
+
+      const existing = state.cart.find(item => item.productId === productId);
+      if (existing) {
+        if (existing.qty + 1 > prod.stock) {
+          showToast(`Only ${prod.stock} ${prod.name} available in stock`, 'error');
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        state.cart.push({ productId: prod.id, name: prod.name, price: prod.price, qty: 1 });
+      }
+
+      renderCurrentBill();
+      renderPosProducts();
+    }
+
+    function updateQty(productId, delta) {
+      const idx = state.cart.findIndex(item => item.productId === productId);
+      if (idx === -1) return;
+
+      const prod = state.products.find(p => p.id === productId);
+      const nextQty = state.cart[idx].qty + delta;
+
+      if (nextQty <= 0) {
+        state.cart.splice(idx, 1);
+      } else if (prod && nextQty > prod.stock) {
+        showToast(`Max available stock is ${prod.stock}`, 'error');
+        return;
+      } else {
+        state.cart[idx].qty = nextQty;
+      }
+
+      renderCurrentBill();
+      renderPosProducts();
+    }
+
+    function removeFromBill(productId) {
+      state.cart = state.cart.filter(item => item.productId !== productId);
+      renderCurrentBill();
+      renderPosProducts();
+    }
+
+    function clearBill() {
+      if (state.cart.length === 0) return;
+      state.cart = [];
+      renderCurrentBill();
+      renderPosProducts();
+      showToast('Bill cleared', 'info');
+    }
+
+    function calculateBillTotals() {
+      const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const tax = state.settings.taxEnabled ? Math.round(subtotal * (state.settings.taxRate / 100)) : 0;
+      const total = subtotal + tax;
+      const totalQty = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      return { subtotal, tax, total, totalQty };
+    }
+
+    function renderCurrentBill() {
+      const container = document.getElementById('bill-items-container');
+      const cur = state.settings.currency;
+      const { subtotal, tax, total, totalQty } = calculateBillTotals();
+
+      document.getElementById('bill-item-count').textContent = `${state.cart.length} ${state.cart.length === 1 ? 'Item' : 'Items'}`;
+      document.getElementById('bill-grand-total').textContent = `${cur} ${total}`;
+
+      const taxRow = document.getElementById('tax-summary-row');
+      if (state.settings.taxEnabled && state.cart.length > 0) {
+        taxRow.classList.remove('hidden');
+        document.getElementById('tax-rate-label').textContent = state.settings.taxRate;
+        document.getElementById('tax-amount-display').textContent = `${cur}${subtotal} + ${cur}${tax}`;
+      } else {
+        taxRow.classList.add('hidden');
+      }
+
+      if (state.cart.length === 0) {
+        container.innerHTML = `
+          <div class="py-12 text-center text-slate-400">
+            <p class="font-semibold text-sm">No items in current bill</p>
+            <p class="text-xs mt-1">Tap any product card to add it here</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = state.cart.map((item, index) => `
+          <div class="py-2.5 grid grid-cols-12 items-center text-xs sm:text-sm gap-1">
+            <div class="hidden sm:block sm:col-span-1 font-semibold text-slate-500">${index + 1}</div>
+            <div class="col-span-4 sm:col-span-3 font-bold text-slate-800 truncate">${item.name}</div>
+            <div class="col-span-3 sm:col-span-3 flex items-center justify-center gap-1.5">
+              <button onclick="updateQty(${item.productId}, -1)" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-90 font-bold text-slate-700 flex items-center justify-center">−</button>
+              <span class="w-5 text-center font-bold text-slate-900">${item.qty}</span>
+              <button onclick="updateQty(${item.productId}, 1)" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-90 font-bold text-slate-700 flex items-center justify-center">+</button>
+            </div>
+            <div class="col-span-2 sm:col-span-2 text-right font-medium text-slate-600">${cur}${item.price}</div>
+            <div class="col-span-2 sm:col-span-2 text-right font-extrabold text-slate-900">${cur}${item.price * item.qty}</div>
+            <div class="col-span-1 sm:col-span-1 flex justify-end">
+              <button onclick="removeFromBill(${item.productId})" title="Remove" class="w-6 h-6 rounded-full bg-red-500 hover:bg-red-600 active:scale-90 text-white flex items-center justify-center shadow-xs">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      updateMobileFloatingBar();
+    }
+
+    // Mobile Floating Checkout Bar Above Footer
+    function updateMobileFloatingBar() {
+      const bar = document.getElementById('mobile-floating-checkout');
+      const { total, totalQty } = calculateBillTotals();
+      const cur = state.settings.currency;
+
+      if (state.activeTab !== 'billing' || state.cart.length === 0) {
+        bar.classList.add('hidden');
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      document.getElementById('mobile-float-badge').textContent = totalQty;
+      document.getElementById('mobile-float-items').textContent = `${totalQty} ${totalQty === 1 ? 'item' : 'items'}`;
+      document.getElementById('mobile-float-total').textContent = `${cur} ${total}`;
+    }
+
+    function scrollToMobileBill() {
+      const billCard = document.getElementById('bill-items-container');
+      if (billCard) {
+        billCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    // One-Tap Payment Modal (Cash / UPI)
+    function openPaymentModal() {
+      if (state.cart.length === 0) {
+        showToast('Please add items to the bill first', 'error');
+        return;
+      }
+      const { total } = calculateBillTotals();
+      document.getElementById('payment-modal-amount').textContent = `${state.settings.currency} ${total}`;
+      document.getElementById('payment-modal').classList.remove('hidden');
+      pushGuardState('payment');
+    }
+
+    function closePaymentModal() {
+      document.getElementById('payment-modal').classList.add('hidden');
+    }
+
+    // Instant Payment -> Feed into Sales History -> Trigger Print -> Fresh New Bill
+    function completeInstantPayment(paymentMode) {
+      if (state.cart.length === 0) return;
+
+      const { subtotal, tax, total } = calculateBillTotals();
+      const now = new Date();
+      const invoiceId = `INV-${state.nextInvoiceNum++}`;
+      const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+      const invoiceRecord = {
+        invoiceId,
+        timestamp: Date.now(),
+        dateStr: `Today, ${timeStr}`,
+        paymentMode,
+        items: state.cart.map(c => ({ name: c.name, qty: c.qty, price: c.price })),
+        subtotal,
+        tax,
+        total
+      };
+
+      // Deduct stock quantities
+      state.cart.forEach(cartItem => {
+        const prod = state.products.find(p => p.id === cartItem.productId);
+        if (prod) {
+          prod.stock = Math.max(0, prod.stock - cartItem.qty);
+        }
+      });
+
+      // Populate hidden print receipt area for immediate printing
+      populateReceiptArea(invoiceRecord);
+
+      // Feed into history, save persistently, and reset to fresh empty bill
+      state.salesHistory.unshift(invoiceRecord);
+      state.cart = [];
+      closePaymentModal();
+      persistAppState();
+      renderCurrentBill();
+      renderPosProducts();
+
+      showToast(`${paymentMode} Payment Done (${invoiceId}) — Printing...`);
+
+      // Trigger print immediately and return directly to fresh billing screen
+      setTimeout(() => {
+        sendToThermalPrinter(invoiceRecord);
+      }, 150);
+    }
+
+    // Thermal Printer Connection & ESC/POS / WebView Print Helper
+    let connectedBleCharacteristic = null;
+
+    function updatePrinterStatusUI() {
+      const badge = document.getElementById('printer-status-badge');
+      const btnText = document.getElementById('connect-printer-btn-text');
+      if (!badge || !btnText) return;
+
+      if (state.settings.printerName) {
+        badge.textContent = `Connected: ${state.settings.printerName}`;
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700';
+        btnText.textContent = 'Reconnect Printer';
+      } else {
+        badge.textContent = 'Not Connected';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600';
+        btnText.textContent = 'Connect Printer';
+      }
+    }
+
+    async function connectThermalPrinter() {
+      const pType = document.getElementById('setting-printer-type').value;
+      const pWidth = document.getElementById('setting-paper-width').value;
+      state.settings.printerType = pType;
+      state.settings.paperWidth = pWidth;
+
+      // 1. Android Studio Native Bridge Support (if exposed by Android WebView)
+      if (window.AndroidApp && typeof window.AndroidApp.connectPrinter === 'function') {
+        window.AndroidApp.connectPrinter(pType, pWidth);
+        state.settings.printerName = `Android ${pType.toUpperCase()} (${pWidth})`;
+        persistAppState();
+        updatePrinterStatusUI();
+        showToast('Thermal printer connected via Android Bridge');
+        return;
+      }
+
+      // 2. Web Bluetooth API for BLE Thermal Printers
+      if (pType === 'bluetooth' && navigator.bluetooth) {
+        try {
+          const device = await navigator.bluetooth.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2']
+          });
+          const server = await device.gatt.connect();
+          const services = await server.getPrimaryServices();
+          for (const service of services) {
+            const chars = await service.getCharacteristics();
+            const writable = chars.find(c => c.properties.write || c.properties.writeWithoutResponse);
+            if (writable) {
+              connectedBleCharacteristic = writable;
+              break;
+            }
+          }
+          state.settings.printerName = `${device.name || 'BT Printer'} (${pWidth})`;
+          persistAppState();
+          updatePrinterStatusUI();
+          showToast(`Connected to ${state.settings.printerName}`);
+          return;
+        } catch (err) {
+          if (err && err.name === 'NotFoundError') return;
+        }
+      }
+
+      // 3. USB / System Print Fallback Configuration
+      state.settings.printerName = `${pType === 'usb' ? 'USB POS' : 'POS'} Printer (${pWidth})`;
+      persistAppState();
+      updatePrinterStatusUI();
+      showToast(`Configured ${state.settings.printerName}`);
+    }
+
+    function buildEscPosReceiptText(inv) {
+      const cur = state.settings.currency === '₹' ? 'Rs.' : state.settings.currency;
+      const line = '--------------------------------\n';
+      let txt = `\x1B\x40\x1B\x61\x01${state.settings.storeName}\n${state.settings.subtitle}\n${line}\x1B\x61\x00`;
+      txt += `Bill: ${inv.invoiceId}  (${inv.paymentMode})\nDate: ${inv.dateStr}\n${line}`;
+      inv.items.forEach(i => {
+        txt += `${i.name} x${i.qty}   ${cur}${i.price * i.qty}\n`;
+      });
+      txt += line;
+      if (inv.tax > 0) txt += `Tax: ${cur}${inv.tax}\n`;
+      txt += `TOTAL: ${cur}${inv.total}\n${line}\x1B\x61\x01Thank You! Visit Again\n\n\n\x1D\x56\x41\x03`;
+      return txt;
+    }
+
+    async function sendToThermalPrinter(inv) {
+      const receiptText = buildEscPosReceiptText(inv);
+
+      // Android Studio Native Thermal Print Bridge
+      if (window.AndroidApp && typeof window.AndroidApp.printThermalReceipt === 'function') {
+        window.AndroidApp.printThermalReceipt(receiptText, JSON.stringify(inv));
+        return;
+      }
+
+      // Direct BLE Thermal Print
+      if (connectedBleCharacteristic) {
+        try {
+          const encoder = new TextEncoder();
+          const data = encoder.encode(receiptText);
+          for (let i = 0; i < data.length; i += 20) {
+            await connectedBleCharacteristic.writeValue(data.slice(i, i + 20));
+          }
+          return;
+        } catch (e) {}
+      }
+
+      // Standard System / Thermal Print Dialog
+      try {
+        window.print();
+      } catch (e) {}
+    }
+
+    function testThermalPrint() {
+      const sampleInv = {
+        invoiceId: 'TEST-001',
+        dateStr: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        paymentMode: 'Test',
+        items: [{ name: 'Sample Item', qty: 1, price: 100 }],
+        subtotal: 100,
+        tax: 0,
+        total: 100
+      };
+      populateReceiptArea(sampleInv);
+      sendToThermalPrinter(sampleInv);
+      showToast('Test receipt sent to printer');
+    }
+
+    function populateReceiptArea(inv) {
+      const cur = state.settings.currency;
+      const area = document.getElementById('print-receipt-area');
+      area.innerHTML = `
+        <div class="text-center border-b border-dashed border-slate-400 pb-2">
+          <div class="font-bold text-base">${state.settings.storeName}</div>
+          <div class="text-[11px]">${state.settings.subtitle}</div>
+          <div class="text-[11px] mt-1">${inv.invoiceId} | ${inv.dateStr}</div>
+          <div class="text-[11px] font-bold">Paid via: ${inv.paymentMode}</div>
+        </div>
+        <div class="space-y-1 py-1 border-b border-dashed border-slate-400">
+          ${inv.items.map(i => `
+            <div class="flex justify-between">
+              <span>${i.name} x${i.qty}</span>
+              <span>${cur}${i.price * i.qty}</span>
+            </div>
+          `).join('')}
+        </div>
+        ${inv.tax > 0 ? `<div class="flex justify-between text-[11px]"><span>Tax:</span><span>${cur}${inv.tax}</span></div>` : ''}
+        <div class="flex justify-between font-bold text-sm pt-1">
+          <span>TOTAL PAID:</span>
+          <span>${cur}${inv.total}</span>
+        </div>
+        <div class="text-center text-[10px] pt-2 text-slate-500">Thank you for shopping with us!</div>
+      `;
+    }
+
+    function openReceiptPreview(invoiceId) {
+      const inv = state.salesHistory.find(s => s.invoiceId === invoiceId);
+      if (!inv) return;
+      populateReceiptArea(inv);
+      document.getElementById('receipt-modal').classList.remove('hidden');
+      pushGuardState('receipt');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receipt-modal').classList.add('hidden');
+    }
+
+    // Render Sales History
+    function renderSalesHistory() {
+      const list = document.getElementById('sales-history-list');
+      const cur = state.settings.currency;
+      const totalRev = state.salesHistory.reduce((s, inv) => s + inv.total, 0);
+      document.getElementById('history-total-badge').textContent = `Total Sales: ${cur}${totalRev}`;
+
+      if (state.salesHistory.length === 0) {
+        list.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl text-center text-slate-400">No invoices recorded yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = state.salesHistory.map(inv => `
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-[#032257] text-base">${inv.invoiceId}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${inv.paymentMode === 'UPI' ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700'}">${inv.paymentMode}</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${inv.dateStr}</p>
+            </div>
+            <div class="text-lg font-extrabold text-slate-900">${cur}${inv.total}</div>
+          </div>
+          <div class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl">
+            ${inv.items.map(i => `${i.name} (${i.qty})`).join(', ')}
+          </div>
+          <button onclick="openReceiptPreview('${inv.invoiceId}')" class="w-full py-2 rounded-xl bg-[#e8effa] hover:bg-[#d8e5f8] text-[#032257] font-bold text-xs transition">
+            View & Reprint Receipt
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // Render Manage Products Catalog
+    function renderManageProducts() {
+      const grid = document.getElementById('manage-products-grid');
+      const cur = state.settings.currency;
+      grid.innerHTML = state.products.map(p => `
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-14 h-14 shrink-0 bg-slate-50 rounded-xl flex items-center justify-center">
+              ${PRODUCT_SVGS[p.icon] || PRODUCT_SVGS.apple}
+            </div>
+            <div class="truncate">
+              <h4 class="font-bold text-slate-900 text-sm truncate">${p.name}</h4>
+              <p class="text-xs text-slate-500">${p.category} • Stock: ${p.stock}</p>
+              <p class="text-sm font-extrabold text-[#032257] mt-0.5">${cur}${p.price}</p>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1.5 shrink-0">
+            <button onclick="openProductModal(${p.id})" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#0d6efd] font-bold text-xs">Edit</button>
+            <button onclick="deleteProduct(${p.id})" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openProductModal(productId = null) {
+      const titleEl = document.getElementById('product-modal-title');
+      const idInput = document.getElementById('edit-product-id');
+      const nameInput = document.getElementById('prod-name-input');
+      const priceInput = document.getElementById('prod-price-input');
+      const stockInput = document.getElementById('prod-stock-input');
+      const catInput = document.getElementById('prod-category-input');
+      const iconInput = document.getElementById('prod-icon-input');
+
+      if (productId) {
+        const prod = state.products.find(p => p.id === productId);
+        if (!prod) return;
+        titleEl.textContent = 'Edit Product';
+        idInput.value = prod.id;
+        nameInput.value = prod.name;
+        priceInput.value = prod.price;
+        stockInput.value = prod.stock;
+        catInput.value = prod.category;
+        iconInput.value = prod.icon;
+      } else {
+        titleEl.textContent = 'Add New Product';
+        idInput.value = '';
+        nameInput.value = '';
+        priceInput.value = '';
+        stockInput.value = '30';
+        catInput.value = 'Fruits';
+        iconInput.value = 'apple';
+      }
+
+      document.getElementById('product-modal').classList.remove('hidden');
+      pushGuardState('product-modal');
+    }
+
+    function closeProductModal() {
+      document.getElementById('product-modal').classList.add('hidden');
+    }
+
+    function saveProductForm() {
+      const editId = document.getElementById('edit-product-id').value;
+      const name = document.getElementById('prod-name-input').value.trim();
+      const price = parseFloat(document.getElementById('prod-price-input').value);
+      const stock = parseInt(document.getElementById('prod-stock-input').value, 10) || 0;
+      const category = document.getElementById('prod-category-input').value;
+      const icon = document.getElementById('prod-icon-input').value;
+
+      if (!name || isNaN(price) || price <= 0) {
+        showToast('Enter valid product name & price', 'error');
+        return;
+      }
+
+      if (editId) {
+        const prod = state.products.find(p => p.id === Number(editId));
+        if (prod) {
+          prod.name = name;
+          prod.price = price;
+          prod.stock = stock;
+          prod.category = category;
+          prod.icon = icon;
+        }
+        showToast(`Updated "${name}"`);
+      } else {
+        const newId = state.products.reduce((m, p) => Math.max(m, p.id), 0) + 1;
+        state.products.push({ id: newId, name, price, stock, category, icon });
+        showToast(`Added "${name}" to catalog`);
+      }
+
+      closeProductModal();
+      persistAppState();
+      renderManageProducts();
+      renderPosProducts();
+      renderCurrentBill();
+    }
+
+    function deleteProduct(productId) {
+      const prod = state.products.find(p => p.id === productId);
+      if (!prod) return;
+      state.products = state.products.filter(p => p.id !== productId);
+      state.cart = state.cart.filter(c => c.productId !== productId);
+      persistAppState();
+      renderManageProducts();
+      renderPosProducts();
+      renderCurrentBill();
+      showToast(`Removed "${prod.name}"`, 'info');
+    }
+
+    // Render Stock Inventory
+    function renderStock() {
+      const tbody = document.getElementById('stock-table-body');
+      const cur = state.settings.currency;
+      const lowCount = state.products.filter(p => p.stock < 15).length;
+      document.getElementById('low-stock-counter').textContent = `${lowCount} Low Stock Alerts`;
+
+      tbody.innerHTML = state.products.map(p => {
+        const isLow = p.stock < 15;
+        return `
+          <tr>
+            <td class="py-3 px-4 font-bold text-slate-800">${p.name}</td>
+            <td class="py-3 px-4 text-slate-500">${p.category}</td>
+            <td class="py-3 px-4 font-semibold">${cur}${p.price}</td>
+            <td class="py-3 px-4">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isLow ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">
+                ${p.stock} units
+              </span>
+            </td>
+            <td class="py-3 px-4 text-right">
+              <button onclick="restockProduct(${p.id}, 10)" class="px-3 py-1.5 rounded-xl bg-[#0d6efd] hover:bg-blue-600 text-white font-bold text-xs shadow-xs">
+                +10 Restock
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function restockProduct(productId, amount) {
+      const prod = state.products.find(p => p.id === productId);
+      if (!prod) return;
+      prod.stock += amount;
+      persistAppState();
+      renderStock();
+      showToast(`Restocked +${amount} ${prod.name}`);
+    }
+
+    // Render Sales Reports (Today, Yesterday, Weekly, Monthly)
+    function setReportPeriod(period) {
+      state.reportPeriod = period;
+      document.querySelectorAll('.report-period-btn').forEach(btn => {
+        const active = btn.dataset.reportPeriod === period;
+        btn.className = active
+          ? 'report-period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#032257] text-white shadow-sm transition'
+          : 'report-period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+      });
+      renderReports();
+    }
+
+    function renderReports() {
+      const cur = state.settings.currency;
+      const period = state.reportPeriod;
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const startOfYesterday = startOfToday - dayMs;
+      const startOfWeek = startOfToday - 7 * dayMs;
+      const startOfMonth = startOfToday - 30 * dayMs;
+
+      const filteredInvoices = state.salesHistory.filter(inv => {
+        const ts = inv.timestamp || startOfToday;
+        if (period === 'today') return ts >= startOfToday;
+        if (period === 'yesterday') return ts >= startOfYesterday && ts < startOfToday;
+        if (period === 'weekly') return ts >= startOfWeek;
+        if (period === 'monthly') return ts >= startOfMonth;
+        return true;
+      });
+
+      const periodLabels = {
+        today: 'Today',
+        yesterday: 'Yesterday',
+        weekly: 'Weekly (Last 7 Days)',
+        monthly: 'Monthly (Last 30 Days)'
+      };
+
+      const totalRev = filteredInvoices.reduce((s, inv) => s + inv.total, 0);
+      const cashRev = filteredInvoices.filter(i => i.paymentMode === 'Cash').reduce((s, inv) => s + inv.total, 0);
+      const upiRev = filteredInvoices.filter(i => i.paymentMode === 'UPI').reduce((s, inv) => s + inv.total, 0);
+      const avgBill = filteredInvoices.length ? Math.round(totalRev / filteredInvoices.length) : 0;
+
+      document.getElementById('report-rev-title').textContent = `${periodLabels[period]} Revenue`;
+      document.getElementById('report-revenue').textContent = `${cur}${totalRev}`;
+      document.getElementById('report-bills').textContent = filteredInvoices.length;
+      document.getElementById('report-cash').textContent = `${cur}${cashRev}`;
+      document.getElementById('report-upi').textContent = `${cur}${upiRev}`;
+      document.getElementById('report-breakdown-title').textContent = `Top Selling Products (${periodLabels[period]})`;
+      document.getElementById('report-avg-badge').textContent = `Avg Bill: ${cur}${avgBill}`;
+
+      const productTotals = {};
+      filteredInvoices.forEach(inv => {
+        inv.items.forEach(i => {
+          productTotals[i.name] = (productTotals[i.name] || 0) + i.price * i.qty;
+        });
+      });
+
+      const entries = Object.entries(productTotals).sort((a, b) => b[1] - a[1]);
+      const barsContainer = document.getElementById('report-bars-container');
+
+      if (entries.length === 0) {
+        barsContainer.innerHTML = `<p class="text-sm text-slate-400 py-4 text-center">No sales recorded for ${periodLabels[period]}.</p>`;
+        return;
+      }
+
+      const maxVal = Math.max(...entries.map(e => e[1]), 1);
+      barsContainer.innerHTML = entries.map(([name, val]) => {
+        const pct = Math.round((val / maxVal) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-slate-700">${name}</span>
+              <span class="text-[#032257]">${cur}${val}</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-[#032257] to-[#0d6efd] rounded-full" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Save Settings
+    function saveSettings() {
+      state.settings.storeName = document.getElementById('setting-store-name').value.trim() || 'ShopSmart';
+      state.settings.subtitle = document.getElementById('setting-subtitle').value.trim() || 'Retail Billing System';
+      state.settings.currency = document.getElementById('setting-currency').value;
+      state.settings.taxRate = parseFloat(document.getElementById('setting-tax-rate').value) || 0;
+      state.settings.taxEnabled = document.getElementById('setting-tax-enabled').checked;
+      state.settings.printerType = document.getElementById('setting-printer-type').value;
+      state.settings.paperWidth = document.getElementById('setting-paper-width').value;
+
+      document.getElementById('header-store-name').textContent = state.settings.storeName;
+      document.getElementById('header-store-subtitle').textContent = state.settings.subtitle;
+
+      persistAppState();
+      renderPosProducts();
+      renderCurrentBill();
+      showToast('Store settings saved!');
+    }
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPersistedState();
+      setupBackNavigationHandler();
+      updateClock();
+      setInterval(updateClock, 15000);
+      renderPosProducts();
+      renderCurrentBill();
+    });
+  </script>
+</body>
+</html>
